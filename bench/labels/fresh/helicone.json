@@ -1,0 +1,93 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "valhalla/jawn/src/index.ts",
+      "framework": "express",
+      "portEnvs": ["PORT"],
+      "phase": 0,
+      "evidence": ["valhalla/jawn/src/index.ts:67", "valhalla/jawn/src/index.ts:254", "valhalla/jawn/src/index.ts:255"],
+      "note": "The Jawn API. Its Kafka and SQS consumers are worker_threads started inside this process, so they are not separate services."
+    },
+    {
+      "kind": "web",
+      "entry": "web/pages/_app.tsx",
+      "framework": "nextjs",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": ["web/package.json:14", "web/package.json:97"],
+      "note": "Dashboard, started with next start, so there is no hand-written server entry."
+    },
+    {
+      "kind": "web",
+      "entry": "bifrost/app/layout.tsx",
+      "framework": "nextjs",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": ["bifrost/package.json:11", "bifrost/package.json:52"],
+      "note": "Marketing site with a Vercel config. No Postgres or Redis client."
+    },
+    {
+      "kind": "web",
+      "entry": "worker/src/index.ts",
+      "framework": "cloudflare-workers",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": ["worker/wrangler.toml:2", "worker/src/index.ts:392", "worker/src/routers/routerFactory.ts:1"],
+      "note": "LLM proxy and gateway on Cloudflare Workers, using itty-router. Self-hosting runs the same code several times with different WORKER_TYPE values, so it is listed once."
+    },
+    {
+      "kind": "web",
+      "entry": "worker/RequestBodyBufferContainer/src/server.ts",
+      "framework": "fastify",
+      "portEnvs": ["PORT"],
+      "phase": 2,
+      "evidence": ["worker/RequestBodyBufferContainer/src/server.ts:10", "worker/RequestBodyBufferContainer/src/app.ts:21", "worker/RequestBodyBufferContainer/src/config.ts:13", "worker/wrangler.toml:33"],
+      "note": "Container deployed alongside the Cloudflare worker."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": ["SUPABASE_DATABASE_URL", "DATABASE_URL"],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": ["valhalla/jawn/src/lib/shared/db/pgpClient.ts:5", "valhalla/jawn/src/lib/shared/db/pgpClient.ts:7", "valhalla/jawn/src/lib/shared/db/pgpClient.ts:8", "valhalla/jawn/src/packages/common/toImplement/server/BetterAuthWrapper.ts:25", "web/lib/auth.ts:36", "web/lib/api/db/dbExecute.ts:116"],
+      "note": "Jawn prefers SUPABASE_DATABASE_URL and falls back to DATABASE_URL; web prefers DATABASE_URL and falls back to SUPABASE_DATABASE_URL. Both reach the same database. Jawn uses pg-promise for queries and a pg Pool for auth."
+    },
+    {
+      "type": "redis",
+      "envs": ["REDIS_HOST"],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": ["valhalla/jawn/src/lib/clients/redisClient.ts:3", "valhalla/jawn/src/lib/clients/redisClient.ts:7", "valhalla/jawn/src/middleware/ratelimitter.ts:67", "valhalla/jawn/src/lib/cache/kvCache.ts:20"],
+      "note": "One client shared by the key-value cache and the rate limiter. Port 6379 and TLS are hard-coded. Without REDIS_HOST the cache stays in memory and rate limiting is off."
+    }
+  ],
+  "other": [
+    { "type": "clickhouse", "evidence": ["valhalla/jawn/src/lib/db/ClickhouseWrapper.ts:33", "web/lib/api/db/dbExecute.ts:66", "worker/src/lib/db/ClickhouseWrapper.ts:16"] },
+    { "type": "s3", "evidence": ["valhalla/jawn/src/managers/request/RequestManager.ts:67"] },
+    { "type": "supabase-api", "evidence": ["worker/src/lib/db/DBWrapper.ts:165", "valhalla/jawn/src/packages/common/toImplement/server/SupabaseAuthWrapper.ts:145"] },
+    { "type": "kafka", "evidence": ["valhalla/jawn/src/lib/clients/kafkaConsumers/client.ts:15", "worker/src/lib/clients/producers/KafkaProducerImpl.ts:18"] },
+    { "type": "cloudflare-kv", "evidence": ["worker/wrangler.toml:17"] },
+    { "type": "sqs", "evidence": ["valhalla/jawn/src/lib/producers/SQSProducer.ts:21", "valhalla/jawn/src/lib/clients/sqsConsumers/sqsConsumers.ts:15"] }
+  ],
+  "notNeeded": [
+    { "what": "Aurora postgres (AURORA_HOST, AURORA_PORT, AURORA_DATABASE, AURORA_CREDS)", "why": "createValhallaClient is defined but nothing calls it, so the pool is never created", "evidence": ["valhalla/jawn/src/lib/db/valhalla.ts:67", "valhalla/jawn/src/lib/db/valhalla.ts:276"] },
+    { "what": "UPSTASH_KAFKA_* as redis", "why": "Upstash Kafka credentials, not Upstash Redis", "evidence": ["worker/src/lib/clients/producers/KafkaProducerImpl.ts:19"] },
+    { "what": "REDIS_PASSWORD and REDIS_PORT", "why": "set only on the Redis container; no code reads them", "evidence": ["docker/docker-compose.yml:116", "docker/docker-compose.yml:117"] },
+    { "what": "POSTGRES_URL", "why": "only used by end-to-end tests", "evidence": ["e2e/lib/constants.ts:15"] },
+    { "what": "separate Kafka or SQS worker service", "why": "the consumers run as worker_threads inside the Jawn web process", "evidence": ["valhalla/jawn/src/workers/consumerInterface.ts:17", "valhalla/jawn/src/workers/consumerInterface.ts:58"] },
+    { "what": "helicone-mcp", "why": "a published command line MCP server, not a deployed service", "evidence": ["helicone-mcp/package.json:18"] }
+  ],
+  "doubts": [
+    "SecretManager can also read the database URL from _BLUE and _GREEN variants of each name when ACTIVE_SECRET_CYCLE is set, or from a JSON variable, JAWN_DATABASE_CONNECTIONS (packages/secrets/SecretManager.ts:14). Settled on listing only the two base names passed by the calling code.",
+    "The Cloudflare worker reaches Supabase through its HTTP API with SUPABASE_URL and a service key, not a Postgres connection. Settled on listing that under other.",
+    "helicone-heartbeat is a Cloudflare worker that runs on a cron schedule (helicone-heartbeat/src/index.ts:12). Left out because it is a scheduled job, not a long-running process.",
+    "supervisord.conf starts an ai-gateway program from /app/gateway (supervisord.conf:92), but that directory is not in this repo. Left out.",
+    "The Jawn image can also run a Python prompt security service, but it has autostart=false and is not TypeScript. Left out.",
+    "The entries for the Next.js apps are judgement calls, because next start has no source entry file. Settled on the root app or layout file."
+  ]
+}

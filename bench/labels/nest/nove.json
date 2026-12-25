@@ -1,0 +1,30 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/main.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["apps/api/src/main.ts:24", "apps/api/src/main.ts:36", "apps/api/src/configs/app.config.ts:16"],
+      "note": "The BullMQ processors and scheduled jobs run inside this process, so there is no separate worker." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "prisma", "optional": false, "phase": 2,
+      "evidence": ["apps/api/src/prisma/prisma-adapter.ts:5", "apps/api/src/prisma/prisma-adapter.ts:47", "apps/api/src/prisma/prisma.service.ts:31", "apps/api/src/prisma/prisma.service.ts:40", "apps/api/prisma/schema.prisma:15", "apps/api/prisma.config.ts:12"],
+      "note": "Prisma 7 with @prisma/adapter-pg. The URL comes from the adapter at runtime and from prisma.config.ts for Prisma commands; schema.prisma has no url." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/configs/redis.config.ts:19", "apps/api/src/configs/redis.config.ts:60", "apps/api/src/redis/redis.service.ts:26", "apps/api/src/app.module.ts:88", "apps/api/src/app.module.ts:93"],
+      "note": "One Redis with two clients: ioredis in RedisService and @nestjs/bullmq for the queues. Both use the config parsed from REDIS_URL, and that config throws if the variable is missing." }
+  ],
+  "other": [
+    { "type": "aliyun-oss", "evidence": ["apps/api/src/storage/services/aliyun-oss-storage.service.ts:15", "apps/api/src/storage/services/aliyun-oss-storage.service.ts:401", "apps/api/src/storage/services/aliyun-oss-storage.service.ts:430"] }
+  ],
+  "notNeeded": [
+    { "what": "redis for @nestjs/throttler", "why": "ThrottlerModule is given only a ttl and limit, with no storage option, so it counts in memory", "evidence": ["apps/api/src/app.module.ts:76"] },
+    { "what": "a second postgres from DATABASE_URL_SYSTEM_TEST", "why": "only read by test setup", "evidence": ["apps/api/test/setup-system.ts:10"] },
+    { "what": "S3, COS or local storage", "why": "These are only allowed values in the storage settings DTO; the only object storage client is Aliyun OSS", "evidence": ["apps/api/src/admin/integrations/definitions/storage-config.dto.ts:11"] },
+    { "what": "a service for the OpenAPI export", "why": "one-off build script that writes a file and exits", "evidence": ["apps/api/src/openapi/export-openapi.ts:12"] }
+  ],
+  "doubts": [
+    "Redis has two clients on one variable. client is ioredis because RedisService creates it directly; @nestjs/bullmq would also be a fair answer. It is phase 0 because ioredis is on the phase 0 list, although the app itself is NestJS.",
+    "The admin app (apps/admin) is deployed by its own Dockerfile.admin, but it is a static Vite build served by nginx with no server code or entry file. The document covers only web and worker processes, so it is not listed. The docs site is a static VitePress build and is left out for the same reason.",
+    "ClamAV is a network service the API can connect to (apps/api/src/file-scanning/providers/clamav-file-scanner.service.ts:27), and docker-compose.clamav.yml runs it. It is optional, and it is a scanner rather than a backing store, so it is not in other. Its host comes from integration settings stored in the database; the CLAMAV_HOST variable set by the compose file is not read by the code.",
+    "Aliyun OSS settings come from integration settings stored in the database, not from environment variables."
+  ]
+}

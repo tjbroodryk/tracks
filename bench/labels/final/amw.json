@@ -1,0 +1,22 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "express", "portEnvs": ["SERVER_PORT"], "phase": 0,
+      "evidence": ["src/main.ts:20", "src/server/AmwServer.ts:88", "src/server/AmwServer.ts:507", "config/custom-environment-variables.yml:35", "docker/Dockerfile:98"],
+      "note": "The entry calls AmwServer.start(), which creates the Express app and listens in src/server/AmwServer.ts. The port comes from the node-config key Server.port, which SERVER_PORT overrides." }
+  ],
+  "resources": [
+    { "type": "redis", "envs": ["REDIS_HOST", "REDIS_PORT", "REDIS_USERNAME", "REDIS_PASSWORD"], "client": "ioredis", "optional": true, "phase": 0,
+      "evidence": ["src/server/AmwServer.ts:137", "src/server/Settings.ts:352", "config/custom-environment-variables.yml:78", "config/custom-environment-variables.yml:80", "config/custom-environment-variables.yml:82", "config/custom-environment-variables.yml:83", "config/docker.yml:53"],
+      "note": "Created only when Redis.enabled (REDIS_ENABLED) is true, and off by default. The variables are mapped by node-config's custom-environment-variables.yml; the TypeScript never reads them from process.env by name." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "second redis connection in scripts/dev-seed.ts", "why": "development script that writes simulated statistics to a local Redis only", "evidence": ["scripts/dev-seed.ts:233"] },
+    { "what": "HTTP server in scripts/dev-mock.ts", "why": "development mock and demo page, not deployed", "evidence": ["scripts/dev-mock.ts:94"] },
+    { "what": "admin portal as a separate service", "why": "built to static files that the Express server serves", "evidence": ["src/server/AdminApi.ts:626"] }
+  ],
+  "doubts": [
+    "Redis is marked optional because it is disabled by default and the server runs without it. The production compose file does turn it on, and with it enabled the server exits at startup if Redis is unreachable. Statistics and recommendations need it.",
+    "REDIS_ENABLED is left out of envs because it is a switch, not part of the address."
+  ]
+}

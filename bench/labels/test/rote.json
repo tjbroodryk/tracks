@@ -1,0 +1,87 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "server/server.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "server/server.ts:25",
+        "server/server.ts:162",
+        "server/server.ts:27",
+        "server/Dockerfile:116"
+      ],
+      "note": "Hono app served with Bun's native server. Embedding, resource maintenance and push workers run inside this process."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "POSTGRESQL_URL"
+      ],
+      "client": "postgres",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "server/utils/drizzle.ts:18",
+        "server/utils/drizzle.ts:25",
+        "server/utils/drizzle.ts:21"
+      ],
+      "note": "Drizzle on postgres.js. The process throws at import if the variable is missing."
+    }
+  ],
+  "other": [
+    {
+      "type": "s3",
+      "evidence": [
+        "server/utils/r2.ts:93"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "redis",
+      "why": "rate-limiter-flexible is used with its in-memory limiter only",
+      "evidence": [
+        "server/middleware/limiter.ts:24"
+      ]
+    },
+    {
+      "what": "express service in web",
+      "why": "express is a dependency of the web package but is never imported; the frontend is static files served by nginx",
+      "evidence": [
+        "web/package.json:53"
+      ]
+    },
+    {
+      "what": "web service for scripts/local-ai-bridge.ts",
+      "why": "local helper script, not deployed",
+      "evidence": [
+        "scripts/local-ai-bridge.ts:49"
+      ]
+    },
+    {
+      "what": "extra postgres databases from *_TEST_DATABASE_URL variables",
+      "why": "only used in integration tests and fixtures",
+      "evidence": [
+        "server/accountMerge/integrationFixture.ts:5"
+      ]
+    },
+    {
+      "what": "postgres in server/scripts",
+      "why": "one-off scripts and migrations that use the same POSTGRESQL_URL",
+      "evidence": [
+        "server/scripts/runMigrations.ts:27"
+      ]
+    }
+  ],
+  "doubts": [
+    "server/pushWorker.ts (script worker:push) can run the push loop as its own process. Not listed: no Dockerfile, compose file or document deploys it, and server.ts:155 runs the same loop in-process. A careful reader could list it as a worker.",
+    "web/nixpacks.toml starts the frontend with vite preview. Not listed: it only serves static files and the compose files use nginx.",
+    "S3 settings are read from the database and not from environment variables. S3 is still listed in other because runtime code connects to it."
+  ]
+}

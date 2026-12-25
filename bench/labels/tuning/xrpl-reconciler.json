@@ -1,0 +1,50 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/main.ts",
+      "framework": "nestjs",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "src/main.ts:12",
+        "src/main.ts:17"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/database/database.service.ts:22",
+        "src/config/config.validation.ts:33"
+      ]
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "redis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/redis/redis.service.ts:17",
+        "src/config/config.validation.ts:38"
+      ]
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "Labelled by the scanner's author while developing it, so this app only guards against regressions."
+  ]
+}

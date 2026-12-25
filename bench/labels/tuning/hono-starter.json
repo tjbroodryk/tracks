@@ -1,0 +1,53 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:39"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_HOST",
+        "REDIS_PORT"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/lib/queue.ts:9"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [
+    {
+      "type": "mysql",
+      "evidence": [
+        "src/db/database.ts:33"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "postgres",
+      "why": "Drizzle here is on MySQL",
+      "evidence": [
+        "src/db/database.ts:40"
+      ]
+    }
+  ],
+  "doubts": [
+    "The BullMQ worker runs inside the web process, so it is not a separate service."
+  ]
+}

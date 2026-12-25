@@ -1,0 +1,27 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/server.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["apps/api/src/server.ts:6", "apps/api/src/app.ts:18", "apps/api/src/config/env.ts:10", "docs/deploy-runbook.md:157"],
+      "note": "There is no start script; the runbook starts dist/server.js. The node-cron jobs run inside this process." },
+    { "kind": "web", "entry": "apps/bot/src/index.ts", "framework": "telegraf", "portEnvs": ["BOT_WEBHOOK_PORT"], "phase": 2,
+      "evidence": ["apps/bot/src/index.ts:89", "apps/bot/src/index.ts:94", "apps/bot/src/config/env.ts:44", "apps/bot/src/config/env.ts:57", "apps/bot/package.json:9", "docs/deploy-runbook.md:158"],
+      "note": "Telegram bot. In production it defaults to webhook mode, where Telegraf opens its own HTTP server. It also runs outbox polling loops against the API." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/db/pool.ts:7", "apps/api/src/db/pool.ts:13", "apps/api/src/config/env.ts:11"],
+      "note": "Used by the API only. The module throws if the variable is not set." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "TEST_DATABASE_URL postgres", "why": "only used by the integration test harness", "evidence": ["apps/api/src/db/testing/test-database.ts:18", "apps/api/src/db/testing/test-database.ts:45"] },
+    { "what": "postgres for the bot", "why": "the bot reaches data only through the API's internal routes", "evidence": ["apps/bot/src/index.ts:22", "docs/deploy-runbook.md:33"] },
+    { "what": "separate job worker", "why": "node-cron schedules start inside the API process", "evidence": ["apps/api/src/server.ts:8", "apps/api/src/jobs/scheduler.ts:17"] },
+    { "what": "apps/api/src/index.ts as an entry", "why": "it only contains an empty export", "evidence": ["apps/api/src/index.ts:1"] },
+    { "what": "miniapp server", "why": "a Vite build served as static files, with no server process in the repo", "evidence": ["docs/deploy-runbook.md:10"] }
+  ],
+  "doubts": [
+    "Whether the bot is web or worker. With BOT_MODE=polling it has no HTTP server and would be a worker. Settled as web on another framework (phase 2), because webhook mode is the production default and the one the runbook describes.",
+    "The API stages files on local disk (CONTENT_STAGING_DIR) and the runbook asks for a persistent volume. It can also upload to Google Drive when configured. Neither is a database, so neither is listed under other."
+  ]
+}

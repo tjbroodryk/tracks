@@ -1,0 +1,35 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:13"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "prisma",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "src/client/prisma.client.ts:2"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}

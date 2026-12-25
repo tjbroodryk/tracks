@@ -1,0 +1,252 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "apps/api/src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "apps/api/src/index.ts:29",
+        "apps/api/src/index.ts:447",
+        "apps/api/src/index.ts:448",
+        "apps/api/Dockerfile:52"
+      ],
+      "note": "OpenAPIHono app served by Bun through the default export; there is no listen call."
+    },
+    {
+      "kind": "web",
+      "entry": "apps/worker/src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "apps/worker/src/index.ts:196",
+        "apps/worker/src/index.ts:129",
+        "apps/worker/src/index.ts:26",
+        "apps/worker/src/index.ts:194",
+        "apps/worker/Dockerfile:61"
+      ],
+      "note": "BullMQ consumers in the same process as a Hono server for health checks and the queue dashboard."
+    },
+    {
+      "kind": "web",
+      "entry": "apps/dashboard/next.config.ts",
+      "framework": "nextjs",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "apps/dashboard/package.json:12",
+        "apps/dashboard/next.config.ts:5",
+        "apps/dashboard/Dockerfile:102"
+      ],
+      "note": "Next.js standalone build. The started server.js is generated, so the entry is the config file."
+    },
+    {
+      "kind": "web",
+      "entry": "apps/website/next.config.ts",
+      "framework": "nextjs",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": [
+        "apps/website/package.json:11",
+        ".github/workflows/production.yml:273"
+      ],
+      "note": "Next.js marketing site deployed to Vercel."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_PRIMARY_URL",
+        "DATABASE_PRIMARY_POOLER_URL"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/client.ts:104",
+        "packages/db/src/client.ts:105",
+        "packages/db/src/worker-client.ts:12",
+        "packages/db/src/worker-client.ts:23",
+        "packages/db/src/job-client.ts:16"
+      ],
+      "note": "Drizzle on pg. The pooler variable reaches the same primary database; the worker falls back from it to DATABASE_PRIMARY_URL."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_FRA_URL"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/client.ts:122",
+        "packages/db/src/client.ts:154"
+      ],
+      "note": "Regional read URL, chosen by RAILWAY_REPLICA_REGION. Falls back to the primary."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_IAD_URL"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/client.ts:123",
+        "packages/db/src/client.ts:154"
+      ],
+      "note": "Regional read replica, chosen by RAILWAY_REPLICA_REGION. Falls back to the primary."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_SJC_URL"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/client.ts:124",
+        "packages/db/src/client.ts:154"
+      ],
+      "note": "Regional read replica, chosen by RAILWAY_REPLICA_REGION. Falls back to the primary."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_QUEUE_URL"
+      ],
+      "client": "bullmq",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/job-client/src/queues.ts:15",
+        "packages/job-client/src/queues.ts:77",
+        "apps/worker/src/config.ts:14",
+        "apps/worker/src/index.ts:26"
+      ],
+      "note": "BullMQ queues. The URL is split into host, port, user and password before use."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "bun",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "packages/cache/src/shared-redis.ts:7",
+        "packages/cache/src/shared-redis.ts:102",
+        "packages/bot/src/instance.ts:18"
+      ],
+      "note": "Cache through Bun's built-in RedisClient, and bot state through @chat-adapter/state-redis."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "UPSTASH_REDIS_REST_URL",
+        "UPSTASH_REDIS_REST_TOKEN"
+      ],
+      "client": "@upstash/redis",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "apps/website/src/app/api/docs/chat/route.ts:6",
+        "apps/website/.env-template:1",
+        "apps/website/.env-template:2"
+      ],
+      "note": "Rate limit for the website's docs chat, over HTTP. Redis.fromEnv() reads the variables, so their names do not appear in the code."
+    }
+  ],
+  "other": [
+    {
+      "type": "supabase",
+      "evidence": [
+        "packages/supabase/src/client/job.ts:5",
+        "apps/api/src/services/supabase.ts:5"
+      ]
+    },
+    {
+      "type": "s3",
+      "evidence": [
+        "packages/banking/src/utils/storage.ts:8"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "postgres (DATABASE_SESSION_POOLER)",
+      "why": "only used by the drizzle-kit migration config",
+      "evidence": [
+        "packages/db/drizzle.config.ts:8"
+      ]
+    },
+    {
+      "what": "postgres (TEST_DATABASE_URL)",
+      "why": "only used in tests",
+      "evidence": [
+        "packages/db/src/test/helpers/test-database.ts:9",
+        "packages/db/src/test/helpers/test-database.ts:18"
+      ]
+    },
+    {
+      "what": "postgres (DATABASE_URL)",
+      "why": "only a fallback in one-off evaluation scripts",
+      "evidence": [
+        "packages/db/src/scripts/matching-eval-db.ts:550",
+        "packages/db/src/scripts/matching-progress.ts:1419",
+        "packages/db/src/scripts/eval-similar-transactions.ts:367"
+      ]
+    },
+    {
+      "what": "ioredis in packages/workbench",
+      "why": "declared in package.json but never imported",
+      "evidence": [
+        "packages/workbench/package.json:71"
+      ]
+    },
+    {
+      "what": "web service packages/workbench",
+      "why": "a Hono router library mounted inside the worker, not a process",
+      "evidence": [
+        "packages/workbench/src/adapters/hono.ts:34"
+      ]
+    },
+    {
+      "what": "web service packages/cli",
+      "why": "a command-line tool that opens a short-lived local server for login",
+      "evidence": [
+        "packages/cli/src/client/auth.ts:95"
+      ]
+    },
+    {
+      "what": "REDIS_URL in apps/dashboard",
+      "why": "listed in its example env file but not read by its code",
+      "evidence": [
+        "apps/dashboard/.env-example:15"
+      ]
+    }
+  ],
+  "doubts": [
+    "apps/worker is mainly a queue consumer but starts its own Hono server, so by the rules it is web, not worker.",
+    "The start commands of the two Next.js apps do not run a source file. Used next.config.ts as the entry.",
+    "The website is deployed to Vercel, not as a container. Listed because the authors deploy it as a running app.",
+    "packages/jobs holds tasks deployed to Trigger.dev, which runs them. It is not a process the authors keep running, so it is not a service. Its database use is included in the primary Postgres.",
+    "The three regional database variables fall back to the primary, but the rules name read replicas as separate resources, so each is listed. Each API instance uses at most one. The repo's docs say DATABASE_FRA_URL points at the primary itself; the code still treats it as a replica URL.",
+    "REDIS_URL is phase 2 because no listed client is imported for it: the cache uses Bun's client, and the bot's client is hidden inside @chat-adapter/state-redis.",
+    "REDIS_URL is marked required because the API imports the bot module, which throws at load when it is unset.",
+    "Upstash is reached over its REST API. Listed as redis, phase 2, and optional because only the docs chat route uses it. The token is included as the password part of the connection."
+  ]
+}

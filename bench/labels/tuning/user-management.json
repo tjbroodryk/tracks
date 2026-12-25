@@ -1,0 +1,41 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/main.ts",
+      "framework": "nestjs",
+      "portEnvs": [
+        "APP_PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "src/main.ts:7",
+        "src/main.ts:15"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USERNAME",
+        "DB_PASSWORD",
+        "DB_NAME"
+      ],
+      "client": "typeorm",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "db/data-source.ts:11",
+        "src/app.module.ts:19"
+      ]
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "Labelled by the scanner's author while developing it, so this app only guards against regressions."
+  ]
+}

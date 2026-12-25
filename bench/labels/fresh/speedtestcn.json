@@ -1,0 +1,27 @@
+{
+  "services": [
+    { "kind": "web", "entry": "server/src/index.ts", "framework": "hono", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["server/src/index.ts:4", "server/src/index.ts:13", "server/src/app.ts:14", "server/package.json:8", "README.md:73"],
+      "note": "No listen call: Bun serves the default export, which has port and fetch." },
+    { "kind": "web", "entry": "web/src/app/layout.tsx", "framework": "next", "portEnvs": [], "phase": 2,
+      "evidence": ["web/package.json:7", "web/package.json:10", "web/wrangler.jsonc:4", "README.md:74"],
+      "note": "Next.js frontend, deployed to Cloudflare Workers through OpenNext. It talks to the API over HTTP only." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "postgres", "optional": false, "phase": 0,
+      "evidence": ["server/src/db/index.ts:6", "server/src/db/index.ts:9", "server/src/db/index.ts:14"],
+      "note": "Drizzle on postgres.js. Falls back to a local development URL when the variable is unset." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "redis for rate limiting", "why": "the rate limiter keeps its counts in an in-memory Map", "evidence": ["server/src/middleware/ratelimit.ts:3"] },
+    { "what": "POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB and POSTGRES_PORT", "why": "only docker-compose reads them, to set up the local database container; app code reads DATABASE_URL", "evidence": ["docker-compose.yml:7", "docker-compose.yml:8", "docker-compose.yml:9", "docker-compose.yml:12"] },
+    { "what": "taierspeedtest", "why": "a Go command-line client that users run on their own machines, not a deployed service", "evidence": ["taierspeedtest/main.go:1", "README.md:25"] },
+    { "what": "seed script", "why": "one-off script that uses the same database connection", "evidence": ["server/src/db/seed.ts:1", "server/package.json:10"] }
+  ],
+  "doubts": [
+    "The frontend is deployed to Cloudflare Workers, not run as a long-lived Node process. Settled on listing it, because the authors deploy it as a server-rendered Next.js app.",
+    "The Next.js entry could be layout.tsx, page.tsx or the generated worker.js. Settled on the root layout because every page goes through it.",
+    "DATABASE_URL has a hard-coded localhost fallback. Settled on not optional, because the API still needs a database."
+  ]
+}

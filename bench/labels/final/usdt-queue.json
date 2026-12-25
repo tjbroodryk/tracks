@@ -1,0 +1,27 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/index.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["src/index.ts:7", "src/app.ts:21", "src/config/index.ts:22", "Procfile:1", "package.json:12"],
+      "note": "Bull processors and cron jobs run inside this process." }
+  ],
+  "resources": [
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "bull", "optional": false, "phase": 0,
+      "evidence": ["src/config/bull.ts:13", "src/config/bull.ts:17", "src/config/bull.ts:30", "src/config/redis.ts:9", "src/config/index.ts:28"],
+      "note": "Bull over ioredis for queues, and node-redis for tokens and cached state. Both read config.redis.url, so this is one resource." }
+  ],
+  "other": [
+    { "type": "mongodb", "evidence": ["src/config/database.ts:5"] }
+  ],
+  "notNeeded": [
+    { "what": "REDIS_HOST, REDIS_PORT and REDIS_PASSWORD", "why": "read into the config object, but every client uses only config.redis.url", "evidence": ["src/config/index.ts:25", "src/config/index.ts:26", "src/config/index.ts:27", "src/config/bull.ts:9", "src/config/redis.ts:4"] },
+    { "what": "separate queue worker", "why": "the processors are registered inside the web process", "evidence": ["src/app.ts:23", "src/start/queues.ts:12"] },
+    { "what": "separate cron service", "why": "node-cron jobs are scheduled inside the web process", "evidence": ["src/index.ts:10", "src/start/jobs.ts:5"] },
+    { "what": "seed script", "why": "one-off release command, not a service", "evidence": ["Procfile:3"] },
+    { "what": "faunadb, firebase-admin and telegraf", "why": "dependencies that no source file imports", "evidence": ["package.json:71", "package.json:72", "package.json:88"] }
+  ],
+  "doubts": [
+    "MongoDB is connected at a hardcoded localhost URL (src/config/database.ts:5). MONGODB_URL is read at src/config/index.ts:14 but never used. Listed as mongodb in other because runtime code does connect to it.",
+    "Redis optional: the HTTP server may still listen when Redis is down, but login tokens and queues depend on it (src/middleware/index.ts:20, src/services/auth.service.ts:110). Settled on not optional.",
+    "src/start/queues.ts:3 imports ../processors while the folder is src/Processors, which fails on a case-sensitive filesystem. Labelled by intent."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/index.ts", "framework": "hono", "portEnvs": [], "phase": 0,
+      "evidence": ["apps/api/src/index.ts:25", "apps/api/src/index.ts:148", "apps/api/src/index.ts:153", "apps/api/package.json:6"],
+      "note": "OpenAPIHono served by @hono/node-server. The port is the literal 3001. The leaderboard refresh runs on a timer inside this process." },
+    { "kind": "web", "entry": "apps/web/next.config.mjs", "framework": "next", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["apps/web/package.json:8"],
+      "note": "Next.js front end started with next start. There is no server entry file of its own, so the config file stands in for it. PORT is read by next itself, not by repo code." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/db/index.ts:10", "apps/api/src/db/index.ts:16"],
+      "note": "Drizzle on a pg Pool. The module throws if DATABASE_URL is not set." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/lib/redis.ts:5", "apps/api/src/lib/redis.ts:7", "apps/api/src/config/redis.ts:22", "apps/api/src/config/env.ts:19"],
+      "note": "Two clients on the same variable, so one resource: a cache in lib/redis.ts and verification codes in config/redis.ts." }
+  ],
+  "other": [
+    { "type": "aliyun-oss", "evidence": ["apps/api/src/modules/oss/oss.service.ts:13"] },
+    { "type": "smtp", "evidence": ["apps/api/src/mail/mail.service.ts:8"] }
+  ],
+  "notNeeded": [
+    { "what": "PORT for the API", "why": "env.ts parses it, but the server listens on a hard-coded 3001", "evidence": ["apps/api/src/config/env.ts:13", "apps/api/src/index.ts:148"] },
+    { "what": "separate leaderboard worker", "why": "a setInterval started inside the API process", "evidence": ["apps/api/src/index.ts:28", "apps/api/src/modules/leaderboard/leaderboard.worker.ts:16"] },
+    { "what": "MinIO", "why": "only in .env.example; apps/api/src/storage/minio.ts is an empty file", "evidence": [".env.example:30"] },
+    { "what": "postgres connection in the migration script", "why": "one-off migration on the same DATABASE_URL", "evidence": ["apps/api/src/db/migrate.ts:10"] }
+  ],
+  "doubts": [
+    "Whether Redis is optional. The code means to fall back: withCache catches errors and calls the fetcher, and config/redis.ts has an in-memory store. But getRedis returns a new client on each call even when Redis is down, and isInCooldown and getVerifyCode await r.get without a catch, so sending codes and registering would fail. Settled as required, from reading the code only.",
+    "The API has only a dev script (tsx watch) and no build or start script. It is listed because the README's deployment guide runs it as the backend.",
+    "The files under apps/api/src/jobs and apps/api/src/socket are empty, so no queue workers or socket server are listed."
+  ]
+}

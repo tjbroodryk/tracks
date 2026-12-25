@@ -1,0 +1,41 @@
+$ bun bench/run.ts --set fresh --out bench/results/fresh-first-run.json
+
+FRESH                   found   asked missed invented wrong-qs variables  files  time
+medplum                  2/9       0      7        1        0     0/2       614 3.3s
+  MISSED postgres MEDPLUM_DATABASE_HOST  pg at packages/server/src/database.ts:122, packages/server/src/database.ts:60, packages/server/src/config/loader.ts:297
+  MISSED postgres MEDPLUM_READONLY_DATABASE_HOST  pg at packages/server/src/database.ts:62, packages/server/src/config/loader.ts:306
+  MISSED postgres MEDPLUM_SHARDS  pg at packages/server/src/database.ts:71, packages/server/src/config/utils.ts:262
+  found redis MEDPLUM_REDIS_HOST  variables: missing MEDPLUM_REDIS_HOST, MEDPLUM_REDIS_PORT, MEDPLUM_REDIS_PASSWORD, MEDPLUM_REDIS_DB
+  MISSED redis MEDPLUM_CACHE_REDIS_HOST  ioredis at packages/server/src/redis.ts:51, packages/server/src/config/loader.ts:315
+  MISSED redis MEDPLUM_RATE_LIMIT_REDIS_HOST  ioredis at packages/server/src/redis.ts:57, packages/server/src/config/loader.ts:319
+  MISSED redis MEDPLUM_PUBSUB_REDIS_HOST  ioredis at packages/server/src/redis.ts:63, packages/server/src/config/loader.ts:323
+  MISSED redis MEDPLUM_BACKGROUND_JOBS_REDIS_HOST  ioredis at packages/server/src/redis.ts:69, packages/server/src/config/loader.ts:327, packages/server/src/workers/utils.ts:468
+  INVENTED postgres PGDATABASE  PGDATABASE, PGHOST, PGPASSWORD, PGPORT, PGUSER at packages/server/src/database.ts:122
+  found web packages/server/src/index.ts  variables: missing MEDPLUM_PORT
+nango                    6/9       0      3        0        0     5/6      1388 2.5s
+  found redis NANGO_REDIS_URL  variables: missing NANGO_REDIS_USERNAME, NANGO_REDIS_AUTH_TOKEN_FILE
+  MISSED redis NANGO_CUSTOMER_REDIS_URL  redis at packages/kvstore/lib/index.ts:160, packages/kvstore/lib/redisClient.ts:39, packages/persist/lib/coordination/service.ts:22
+  MISSED web packages/orchestrator/lib/app.ts  express at packages/orchestrator/lib/server.ts:30, packages/orchestrator/lib/app.ts:115, .github/workflows/deploy.yaml:29
+  MISSED worker packages/metering/lib/app.ts  undefined at packages/metering/lib/app.ts:61, packages/metering/lib/app.ts:101, .github/workflows/deploy.yaml:30
+helicone                 3/3       0      0        0        0     2/3       503 0.9s
+  found postgres SUPABASE_DATABASE_URL  variables: extra DATABASE_URL_BLUE, DATABASE_URL_GREEN, SUPABASE_DATABASE_URL_BLUE, SUPABASE_DATABASE_URL_GREEN
+latitude-llm             6/7       0      1        0        0     0/6      1945 2.1s
+  found postgres LAT_DATABASE_URL  variables: missing LAT_ADMIN_DATABASE_URL
+  found redis LAT_REDIS_HOST  variables: missing LAT_REDIS_HOST, LAT_REDIS_PORT
+  MISSED redis LAT_BULLMQ_HOST  bullmq at packages/platform/queue-bullmq/src/config.ts:14, packages/platform/queue-bullmq/src/config.ts:15, packages/platform/queue-bullmq/src/config.ts:16, packages/platform/queue-bullmq/src/connection.ts:34, packages/platform/queue-bullmq/src/adapter.ts:240, docker-stack.yml:217
+  found web apps/api/src/server.ts  variables: missing LAT_API_PORT
+  found web apps/ingest/src/server.ts  variables: missing LAT_INGEST_PORT
+  found web apps/workers/src/server.ts  variables: missing LAT_WORKERS_HEALTH_PORT
+  found worker apps/workflows/src/server.ts  variables: missing LAT_WORKFLOWS_HEALTH_PORT  (points at a different file than the label)
+evolution-api            2/3       0      1        0        0     2/2       209 0.6s
+  MISSED web src/main.ts  express at src/main.ts:39, src/main.ts:188, src/config/env.config.ts:512, package.json:9
+portkey-gateway          2/2       0      0        0        0     2/2       504 0.8s
+briefer                  2/2       0      0        0        0     2/2       163 0.5s
+inventory                2/2       0      0        0        0     2/2        91 0.3s
+twitter-backend          3/3       0      0        0        0     3/3        21 0.2s
+speedtestcn              2/2       0      0        0        0     2/2        14 0.2s
+all resources           14/23      0      9        1        0     9/14  
+all services            16/19      0      3        0        0    11/16  
+
+Phase 0 target on fresh: find 90%, invent none. FAIL
+  71% found (71% without asking), 1 invented, 0 wrong questions

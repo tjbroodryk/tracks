@@ -1,0 +1,31 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/server.ts", "framework": "hono", "portEnvs": ["PORT", "API_PORT"], "phase": 0,
+      "evidence": ["apps/api/src/server.ts:49", "apps/api/src/server.ts:31", "apps/api/src/index.ts:164", "scripts/docker-entrypoint.sh:58"],
+      "note": "PORT wins over API_PORT. Job workers, the scheduler and the websocket servers run inside this process." },
+    { "kind": "web", "entry": "apps/web/next.config.ts", "framework": "nextjs", "portEnvs": [], "phase": 2,
+      "evidence": ["scripts/docker-entrypoint.sh:62", "apps/web/next.config.ts:1"],
+      "note": "Started with next start -p 3000, so the port is fixed. There is no hand-written entry file; the Next config stands in for it. Connects to no database itself." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL", "POSTGRES_PASSWORD", "POSTGRES_PORT"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/lib/db.ts:17", "apps/api/src/lib/db.ts:18", "apps/api/src/lib/env.ts:91", "apps/api/src/lib/env.ts:27", "apps/api/src/lib/env.ts:35", "apps/api/src/lib/env.ts:36"],
+      "note": "Drizzle on pg. DATABASE_URL is the main variable; POSTGRES_PASSWORD and POSTGRES_PORT build a localhost URL when it is unset or a placeholder. Many pools and clients share this URL. Needs the pgvector extension. Also holds the job queue." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "redis", "why": "only named in a comment about a possible future rate-limit store; there is no redis client", "evidence": ["apps/api/src/middleware/rate-limit.ts:2"] },
+    { "what": "@neondatabase/serverless", "why": "dependency is declared but never imported", "evidence": ["packages/db/package.json:35"] },
+    { "what": "second postgres for the advisory-lock pool", "why": "separate pool on the same DATABASE_URL", "evidence": ["apps/api/src/lib/db.ts:42"] },
+    { "what": "postgres via DEFT_TEST_DATABASE_URL", "why": "only read by a release-gate script and test tooling, not by the server", "evidence": ["apps/api/src/scripts/hermes-employee-release-gate.ts:286"] },
+    { "what": "sqlite in examples/apps/email", "why": "example app, not part of the deployed product", "evidence": ["examples/apps/email/mail-inventory.mjs:1"] },
+    { "what": "worker threads for document import and link previews", "why": "short-lived threads inside the API process, not separate services", "evidence": ["apps/api/src/lib/document-import-worker-runner.ts:203", "apps/api/src/lib/link-preview.ts:105"] }
+  ],
+  "doubts": [
+    "POSTGRES_PASSWORD and POSTGRES_PORT are only a fallback for DATABASE_URL. They are listed because the code uses them to build the same connection's address.",
+    "The API and Next.js app share one container, but they are two long-running processes on separate ports, so they are listed as two services.",
+    "Next.js has no hand-written entry file; next.config.ts was used as the entry.",
+    "The docs mention a separately run Email helper. Its code lives under examples and no Dockerfile or compose file starts it, so it is not listed.",
+    "Uploads are stored on a local disk volume. .env.example describes R2 variables, but no R2 or S3 client was found in the API source, so other is empty."
+  ]
+}

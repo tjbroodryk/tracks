@@ -1,0 +1,63 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:135"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "POSTGRES_PRISMA_URL",
+        "POSTGRES_URL",
+        "DATABASE_URL",
+        "DB_HOST",
+        "POSTGRES_HOST",
+        "DB_PORT",
+        "POSTGRES_PORT",
+        "DB_USER",
+        "POSTGRES_USER",
+        "DB_PASSWORD",
+        "POSTGRES_PASSWORD",
+        "DB_NAME",
+        "POSTGRES_DATABASE"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/db/index.ts:39"
+      ],
+      "note": ""
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_HOST",
+        "REDIS_PORT"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/redis/index.ts:3"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "api/package.json starts dist/index.js, but its dev script and api/index.ts both use ../src/index.ts, so that is the entry."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/server.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["apps/api/src/server.ts:12", "apps/api/src/app.ts:9", "apps/api/src/config/env.ts:10", "infra/docker/Dockerfile.api.prod:84"],
+      "note": "Port goes through the env config object. The only Node server in the production compose file." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "prisma", "optional": true, "phase": 2,
+      "evidence": ["apps/api/src/core/prisma.ts:4", "apps/api/prisma/schema.prisma:2", "apps/api/prisma/schema.prisma:3", "apps/api/src/modules/auth/auth.repository.ts:43"],
+      "note": "Prisma is the only Postgres client. Repositories catch Prisma errors and fall back to an in-memory store." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis", "optional": true, "phase": 0,
+      "evidence": ["apps/api/src/core/redis.ts:8", "apps/api/src/config/env.ts:14", "apps/api/src/modules/health/health.controller.ts:19", "apps/api/src/modules/health/health.controller.ts:21"],
+      "note": "Lazy connection, only opened by the readiness check, which reports Redis but does not fail without it." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "second redis for the BullMQ queue (REDIS_HOST, REDIS_PORT)", "why": "getOutreachQueue is exported but no file imports or calls it, so the queue is never created; production compose points these at the same Redis as REDIS_URL", "evidence": ["apps/api/src/core/queue.ts:9", "apps/api/src/core/queue.ts:18", "docker-compose.prod.yml:78", "docker-compose.prod.yml:80"] },
+    { "what": "queue worker", "why": "no BullMQ Worker exists anywhere, only an unused Queue producer", "evidence": ["apps/api/src/core/queue.ts:1"] },
+    { "what": "s3", "why": "the S3 client module is never imported", "evidence": ["apps/api/src/core/storage.ts:4"] },
+    { "what": "web service for apps/web", "why": "a static Vite build served by nginx in production, with no Node server", "evidence": ["infra/docker/Dockerfile.web.prod:59"] }
+  ],
+  "doubts": [
+    "Postgres optional: the readiness check calls the database critical (apps/api/src/modules/health/health.controller.ts:21) and data in the memory store is lost on restart, so a real deployment wants Postgres. Settled on optional true because the rule asks whether the app starts and works without it, and README.md:100 says it does.",
+    "Redis envs: REDIS_HOST and REDIS_PORT are used only by the uncalled queue module. Settled on leaving them out. Someone counting uncalled code would add them to the same redis resource, not create a second one."
+  ]
+}

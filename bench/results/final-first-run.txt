@@ -1,0 +1,28 @@
+$ bun bench/run.ts --set final --out bench/results/final-first-run.json
+
+FINAL                   found   asked missed invented wrong-qs variables  files  time
+afilmory                 0/5       0      5        0        0     0/0         2 0.2s
+  MISSED postgres DATABASE_URL  pg at be/apps/core/src/database/database.provider.ts:83, be/apps/core/src/database/database.config.ts:17, be/packages/env/src/index.ts:17, be/apps/core/src/app.factory.ts:57
+  MISSED redis REDIS_URL  ioredis at be/packages/redis/src/index.ts:8, be/apps/core/src/redis/redis.provider.ts:19, be/apps/core/src/redis/redis.config.ts:11, be/packages/env/src/index.ts:18, be/apps/core/src/app.factory.ts:61
+  MISSED postgres PG_CONNECTION_STRING  postgres at apps/ssr/src/lib/db.ts:31, apps/ssr/src/env.ts:6, apps/ssr/src/env.ts:9, apps/ssr/src/lib/api-guard.ts:6
+  MISSED web be/apps/core/src/index.ts  hono at be/apps/core/src/index.ts:25, be/apps/core/src/index.ts:22, be/packages/env/src/index.ts:13, be/apps/core/src/app.factory.ts:36, be/apps/core/vite.config.ts:92, Dockerfile.core:84
+  MISSED web be/apps/oauth-gateway/src/index.ts  hono at be/apps/oauth-gateway/src/index.ts:8, be/apps/oauth-gateway/src/config.ts:55, be/apps/oauth-gateway/src/app.ts:21, be/apps/oauth-gateway/vite.config.ts:21, Dockerfile.oauth:29
+deft                     2/2       0      0        0        1     2/2      1194 1.5s
+  WRONG QUESTION postgres (no variable)  none at scripts/pilot-preflight.ts:131
+amw                      2/2       0      0        0        0     0/2        32 0.3s
+  found redis REDIS_HOST  variables: missing REDIS_HOST, REDIS_PORT, REDIS_USERNAME, REDIS_PASSWORD
+  found web src/main.ts  variables: missing SERVER_PORT
+latexia                  3/3       0      0        0        0     3/3        47 0.3s
+academia                 2/2       0      0        0        0     2/2        43 0.3s
+thd-scholars             2/2       0      0        0        0     2/2       124 0.3s
+eventops                 2/2       0      0        0        0     2/2        69 0.3s
+usdt-queue               2/2       0      0        0        0     2/2        56 0.2s
+ani                      2/2       0      0        0        0     2/2        41 0.2s
+cut-portal               2/2       0      0        0        0     2/2        32 0.2s
+all resources           10/13      0      3        0        1     9/10  
+all services             9/11      0      2        0        0     8/9   
+
+No change from the baseline.
+
+Phase 0 target on final: find 90%, invent none. FAIL
+  79% found (79% without asking), 0 invented, 1 wrong questions

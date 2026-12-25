@@ -1,0 +1,86 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/server.ts",
+      "framework": "express",
+      "portEnvs": [
+        "HTTP_PORT",
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/server.ts:4",
+        "src/lib/server-impl.ts:425",
+        "src/lib/app.ts:70",
+        "src/lib/create-config.ts:352",
+        "package.json:37"
+      ],
+      "note": "Also serves the built frontend as static files."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL",
+        "DATABASE_URL_FILE",
+        "DATABASE_HOST",
+        "DATABASE_PORT",
+        "DATABASE_USERNAME",
+        "DATABASE_PASSWORD",
+        "DATABASE_NAME"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/lib/db/db-pool.ts:11",
+        "src/lib/util/db-lock.ts:41",
+        "src/lib/create-config.ts:606",
+        "src/lib/create-config.ts:616",
+        "src/lib/create-config.ts:284",
+        "src/lib/create-config.ts:288"
+      ],
+      "note": "Main access is Knex with the pg client. The migration lock connects with pg directly. DATABASE_URL_FILE is a path to a file holding the URL."
+    }
+  ],
+  "other": [],
+  "notNeeded": [
+    {
+      "what": "web service src/server-dev.ts",
+      "why": "development-only entry with hard-coded local settings",
+      "evidence": [
+        "src/server-dev.ts:9"
+      ]
+    },
+    {
+      "what": "postgres (TEST_DATABASE_URL)",
+      "why": "only used in tests",
+      "evidence": [
+        "src/test/e2e/helpers/database-config.ts:6",
+        "src/test/e2e/helpers/database-init.ts:66"
+      ]
+    },
+    {
+      "what": "postgres (UNLEASH_DATABASE_NAME)",
+      "why": "only read by the development entry",
+      "evidence": [
+        "src/server-dev.ts:19"
+      ]
+    },
+    {
+      "what": "web service frontend",
+      "why": "a Vite app built to static files that the server serves; not a separate process",
+      "evidence": [
+        "frontend/package.json:15",
+        "src/lib/app.ts:150"
+      ]
+    }
+  ],
+  "doubts": [
+    "Most queries go through Knex, which alone would be phase 2. The migration lock opens a pg Client on the same database, so something using pg does connect and it is marked phase 0.",
+    "DATABASE_SCHEMA, DATABASE_VERSION and DATABASE_APPLICATION_NAME are left out: they do not form the connection's address.",
+    "DATABASE_URL_FILE holds a file path rather than a URL. Included because the address is built from it."
+  ]
+}

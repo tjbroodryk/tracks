@@ -1,0 +1,90 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "apps/node/src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "apps/node/src/index.ts:130",
+        "apps/node/src/index.ts:115",
+        "apps/node/Dockerfile:79"
+      ],
+      "note": "The app is built by createApiRouter in packages/api. The BullMQ worker runs in this process by default (index.ts:119)."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "postgres",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/client.ts:14",
+        "apps/node/src/env.ts:70",
+        "apps/node/src/index.ts:91"
+      ],
+      "note": "DATABASE_URL is renamed to DATABASE_CONFIG.connectionString, then to HYPERDRIVE.connectionString, before it reaches postgres.js."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "apps/node/src/index.ts:37",
+        "apps/node/src/index.ts:38",
+        "apps/node/src/index.ts:49",
+        "packages/node-adapters/src/worker.ts:20"
+      ],
+      "note": "One ioredis client shared by the BullMQ queue and worker, sessions and the key-value store. Defaults to localhost if unset."
+    }
+  ],
+  "other": [],
+  "notNeeded": [
+    {
+      "what": "second web service for apps/worker",
+      "why": "Cloudflare Worker version of the same app, not a long-running process; its stores are platform bindings",
+      "evidence": [
+        "apps/worker/wrangler.jsonc:4",
+        "apps/worker/src/index.ts:20"
+      ]
+    },
+    {
+      "what": "HYPERDRIVE as a postgres environment variable or second database",
+      "why": "a Cloudflare binding in apps/worker, and only a property name in the Node app",
+      "evidence": [
+        "apps/worker/wrangler.jsonc:30"
+      ]
+    },
+    {
+      "what": "postgres from TEST_DATABASE_URL",
+      "why": "only used by tests",
+      "evidence": [
+        "test/helpers.ts:117"
+      ]
+    },
+    {
+      "what": "postgres in scripts/outdated-rate.ts and the migration script",
+      "why": "one-off scripts",
+      "evidence": [
+        "scripts/outdated-rate.ts:20",
+        "packages/db/scripts/migrate.mjs:63"
+      ]
+    }
+  ],
+  "doubts": [
+    "apps/worker is a Hono app the authors deploy to Cloudflare Workers. Not listed because the rules ask for long-running processes and it never starts a server. A careful reader could list it as a second web service. Its Cloudflare KV and Queues are left out of other for the same reason.",
+    "The docs describe running the same entry with START_API=false as a dedicated worker. Listed once as web, because the default and the compose file run both roles in one process.",
+    "REDIS_URL has a localhost default, but sessions and the queue need Redis, so it is not optional."
+  ]
+}

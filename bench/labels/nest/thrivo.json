@@ -1,0 +1,22 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["src/main.ts:9", "src/main.ts:14"],
+      "note": "Runs on the Fastify adapter. The websocket gateway runs inside this process." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "prisma", "optional": false, "phase": 2,
+      "evidence": ["src/prisma.service.ts:12", "src/prisma.service.ts:19", "prisma/schema.prisma:2", "prisma.config.ts:12", "src/profiles/profiles.service.ts:9"], "note": "" }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "redis", "why": "in docker-compose, REDIS_URL and a code comment only; no client dependency and no code connects", "evidence": ["docker-compose.yml:19", "docker-compose.yml:39", ".env.example:8", "src/websocket/chat.gateway.ts:24"] },
+    { "what": "s3 / Cloudflare R2", "why": "MediaService is a stub that returns a made-up URL; the R2 variables are never read", "evidence": [".env.example:15", "src/media/media.service.ts:7", "src/media/media.service.ts:10"] },
+    { "what": "supabase", "why": "token validation is a stub; the SUPABASE variables are never read", "evidence": [".env.example:11", "src/auth/auth.service.ts:9"] }
+  ],
+  "doubts": [
+    "Postgres is marked required. PrismaService catches a failed connection and lets the app start in what it calls offline mode, but the founder profile routes still query the database.",
+    "The client passes DATABASE_URL as accelerateUrl, which is meant for a Prisma Accelerate address, not a plain postgres one, so this may fail when run. The schema provider, .env.example and docker-compose all say PostgreSQL, so it is labelled postgres.",
+    "PrismaService is provided in several modules, so there are several client instances. They share one variable and are one database."
+  ]
+}

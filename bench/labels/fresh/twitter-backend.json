@@ -1,0 +1,22 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/index.ts", "framework": "express", "portEnvs": [], "phase": 0,
+      "evidence": ["src/index.ts:12", "src/Server.ts:29", "src/Server.ts:96", "package.json:8"],
+      "note": "The port is fixed at 3000 in code. The batch loop that writes cached counts runs inside this process." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DB_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["src/database/postgres.ts:6", "src/database/postgres.ts:9"], "note": "" },
+    { "type": "redis", "envs": [], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["src/database/redis.ts:3", "src/utils/Batch.ts:31"],
+      "note": "Created with no arguments, so it always connects to localhost:6379. No environment variable sets the address." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "separate worker for batch processing", "why": "a timer loop started by the web server's constructor, not its own process", "evidence": ["src/Server.ts:32", "src/Server.ts:65"] }
+  ],
+  "doubts": [
+    "The server can start listening while either store is down, because both clients connect in the background or on first use. Settled on not optional, because the routes cannot work without them.",
+    "Redis has no environment variable. Settled on listing it with empty envs, because runtime code does connect to it."
+  ]
+}

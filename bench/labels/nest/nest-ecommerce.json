@@ -1,0 +1,18 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": [], "phase": 2,
+      "evidence": ["src/main.ts:6", "src/main.ts:9", "package.json:14"], "note": "Port is hard-coded to 3000; no environment variable is read for it." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASSWORD", "DB_DATABASE"], "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/app.module.ts:11", "db/data-source.ts:6", "db/data-source.ts:7", "db/data-source.ts:8", "db/data-source.ts:9", "db/data-source.ts:10", "db/data-source.ts:11"],
+      "note": "The options object lives in db/data-source.ts, outside src, and is imported by the app module." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "a second postgres from `new DataSource(dataSourceOptions)`", "why": "that instance is only used by the TypeORM migration CLI, and has the same options as the app's connection", "evidence": ["db/data-source.ts:18", "package.json:21"] }
+  ],
+  "doubts": [
+    "db/data-source.ts is both the migration CLI's config and the source of the app's options. The app module imports dataSourceOptions from it, so its variables count."
+  ]
+}

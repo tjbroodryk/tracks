@@ -1,0 +1,26 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "packages/server",
+      "framework": "hono on Cloudflare Workers",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": [
+        "packages/server/package.json"
+      ],
+      "note": "not a long-running Node process"
+    }
+  ],
+  "resources": [],
+  "other": [
+    {
+      "type": "d1",
+      "evidence": [
+        "packages/server/package.json"
+      ]
+    }
+  ],
+  "notNeeded": [],
+  "doubts": []
+}

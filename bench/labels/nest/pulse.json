@@ -1,0 +1,33 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/main.ts", "framework": "nestjs", "portEnvs": ["API_PORT"], "phase": 2,
+      "evidence": ["apps/api/src/main.ts:8", "apps/api/src/main.ts:18", "apps/api/src/config/env.ts:33", "apps/api/package.json:9"],
+      "note": "The BullMQ consumer (TaskEventsProcessor) and the scheduled jobs run inside this process, so there is no separate worker." },
+    { "kind": "web", "entry": "apps/board/next.config.ts", "framework": "nextjs", "portEnvs": [], "phase": 2,
+      "evidence": ["apps/board/package.json:9"], "note": "Started by `next start -p 3000`; the port is fixed in the script. Next.js has no hand-written server file, see doubts." },
+    { "kind": "web", "entry": "apps/intel/next.config.ts", "framework": "nextjs", "portEnvs": [], "phase": 2,
+      "evidence": ["apps/intel/package.json:9"], "note": "Started by `next start -p 3001`; the port is fixed in the script. Next.js has no hand-written server file, see doubts." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/database/database.service.ts:13", "apps/api/src/config/env.ts:36", "apps/api/src/database/database.service.ts:16"],
+      "note": "Needs the pgvector extension (infra/postgres/init.sql:4)." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "@nestjs/bullmq", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/queue/queue.module.ts:11", "apps/api/src/queue/queue.module.ts:13", "apps/api/src/queue/queue.module.ts:14", "apps/api/src/queue/queue.module.ts:7", "apps/api/src/config/env.ts:37"],
+      "note": "Only the host and port of REDIS_URL are used; a password or rediss:// in the URL is ignored." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "a worker service from backfill-sentiment.ts", "why": "a one-off script that closes its pool and ends; it uses the same DATABASE_URL as the API", "evidence": ["apps/api/src/backfill-sentiment.ts:9", "apps/api/src/backfill-sentiment.ts:78", "apps/api/src/backfill-sentiment.ts:141"] },
+    { "what": "a separate worker service for the task-events queue", "why": "the processor is a provider of WorkersModule, which the API's app module imports", "evidence": ["apps/api/src/workers/task-events.processor.ts:30", "apps/api/src/workers/workers.module.ts:19", "apps/api/src/app.module.ts:17"] },
+    { "what": "Redis pub/sub for the live feed", "why": "RealtimeService is an in-process rxjs Subject", "evidence": ["apps/api/src/realtime/realtime.service.ts:12"] },
+    { "what": "@nestjs/config", "why": "unused dependency: configuration is read from process.env in config/env.ts", "evidence": ["apps/api/package.json:18", "apps/api/src/config/env.ts:21"] }
+  ],
+  "doubts": [
+    "The document does not say what the entry of a Next.js app is. I used next.config.ts, the first file of the repo's own source that `next start` loads.",
+    "Redis is reached through @nestjs/bullmq, which is not in the list of phase 0 clients, but it only wraps bullmq, which is. I settled on phase 0.",
+    "REDIS_URL has a localhost fallback and the API might start with Redis down, but every task write awaits a queue add (apps/api/src/tasks/tasks.service.ts:112), so I settled on optional: false.",
+    "Postgres and Redis are phase 0 because they are reached through pg and bullmq, although the only service using them is a phase 2 NestJS app.",
+    "DashScope (an OpenAI-compatible API) and Microsoft Entra ID are external APIs, not backing stores, so they are not in `other`."
+  ]
+}

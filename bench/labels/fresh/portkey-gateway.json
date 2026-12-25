@@ -1,0 +1,35 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/start-server.ts",
+      "framework": "hono",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": ["src/start-server.ts:163", "src/index.ts:46", "package.json:34", "rollup.config.js:7", "Dockerfile:50"],
+      "note": "The Hono app is created in src/index.ts and served by src/start-server.ts. The port comes only from a --port= command line argument (src/start-server.ts:21), default 8787, not from an environment variable."
+    }
+  ],
+  "resources": [
+    {
+      "type": "redis",
+      "envs": ["REDIS_CONNECTION_STRING"],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": ["src/index.ts:49", "src/index.ts:50", "src/shared/services/cache/index.ts:398", "src/shared/services/cache/backends/redis.ts:239"],
+      "note": "Only connected on the Node runtime when the variable is set. Several clients are created (default, session, config, oauth, mcp) but all use the same URL, so it is one store."
+    }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "PORT environment variable", "why": "read into an env object, but the server never uses it to choose its port", "evidence": ["src/utils/env.ts:43", "src/start-server.ts:22"] },
+    { "what": "separate rate-limit redis", "why": "RedisRateLimiter is defined but never imported, and it takes an existing cache client rather than opening a connection", "evidence": ["src/shared/services/cache/utils/rateLimiter.ts:84"] },
+    { "what": "Cloudflare KV", "why": "createCacheBackendsCF is never called and wrangler.toml has no KV binding", "evidence": ["src/shared/services/cache/index.ts:440"] },
+    { "what": "Next.js app in cookbook", "why": "an integration example, not deployed with the gateway", "evidence": ["cookbook/integrations/vercel/package.json:21"] }
+  ],
+  "doubts": [
+    "The same Hono app can also be deployed to Cloudflare Workers with src/index.ts as its entry (package.json:29). Settled on one service, with the entry used by the Dockerfile's Node start command.",
+    "Nothing outside the cache module reads the Redis-backed caches, so Redis has little effect today. It is still listed because runtime code opens the connections at startup when the variable is set."
+  ]
+}

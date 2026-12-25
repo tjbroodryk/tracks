@@ -1,0 +1,48 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:41"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:15"
+      ],
+      "note": ""
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "redis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:17"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}

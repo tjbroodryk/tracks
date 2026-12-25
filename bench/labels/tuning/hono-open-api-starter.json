@@ -1,0 +1,36 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:10"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [],
+  "other": [
+    {
+      "type": "sqlite (libsql)",
+      "evidence": [
+        "src/db/index.ts:7"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "postgres",
+      "why": "DATABASE_URL is a libsql address",
+      "evidence": [
+        "src/db/index.ts:9"
+      ]
+    }
+  ],
+  "doubts": []
+}

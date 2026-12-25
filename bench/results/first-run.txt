@@ -1,0 +1,71 @@
+$ bun bench/run.ts --out bench/results/first-run.json
+fetching usekaneo/kaneo at dbe13ef
+fetching Rabithua/Rote at a9ca5bd
+fetching FatwaArya/monolith-template at a1939f9
+fetching Unleash/unleash at d384261
+fetching devarshishimpi/codra at d4de4d4
+fetching firecrawl/firecrawl at 25528c1
+fetching midday-ai/midday at 5158731
+fetching hassonor/ts-node-express-redis-bull-template at 7f16346
+fetching MistakenPirate/video-transcoding at 22ff33d
+fetching muneebhashone/typescript-backend-toolkit at 33050db
+
+TEST                    found   asked missed invented wrong-qs variables  files  time
+kaneo                    2/3       1      0        1        1     1/3      1595 1.3s
+  found postgres DATABASE_URL  variables: missing POSTGRES_PASSWORD_FILE
+  asked redis REDIS_URL  variables: missing REDIS_URL, REDIS_CLUSTER_NODES, REDIS_SENTINEL_MASTER_NAME, REDIS_SENTINEL_PASSWORD
+  INVENTED redis REDIS_URL  REDIS_URL at apps/api/src/redis/index.ts:148
+  WRONG QUESTION redis REDIS_CLUSTER_NODES  REDIS_CLUSTER_NODES at apps/api/src/redis/index.ts:135
+rote                     1/2       0      1        0        0     1/1       306 0.6s
+  MISSED web server/server.ts  hono at server/server.ts:25, server/server.ts:162, server/server.ts:27, server/Dockerfile:116
+codra                    3/3       0      0        0        0     3/3       180 0.4s
+monolith-template        4/4       0      0        0        0     4/4        49 0.3s
+firecrawl-api            1/9       2      6        1        0     1/3       144 0.7s
+  asked postgres NUQ_DATABASE_URL  variables: missing NUQ_DATABASE_URL, NUQ_DATABASE_URL_LISTEN, POSTGRES_HOST, POSTGRES_PORT
+  asked redis REDIS_RATE_LIMIT_URL  variables: extra REDIS_CRAWL_STATE_FALLBACK_URL
+  MISSED redis REDIS_CRAWL_STATE_FALLBACK_URL  ioredis at src/services/redis.ts:194, src/services/redis.ts:196
+  INVENTED postgres NUQ_DATABASE_URL  NUQ_DATABASE_URL, NUQ_DATABASE_URL_LISTEN at src/services/worker/nuq.ts:20, src/services/worker/nuq.ts:345
+  MISSED web src/index.ts  express at src/index.ts:252, src/index.ts:191, src/config.ts:24, src/service/core-parts.ts:149, src/harness.ts:898
+  MISSED web src/services/queue-worker.ts  express at src/services/queue-worker.ts:221, src/services/queue-worker.ts:220, src/service/core-parts.ts:150, src/harness.ts:907
+  MISSED web src/services/worker/nuq-worker.ts  express at src/services/worker/nuq-worker.ts:8, src/services/worker/nuq-worker-runner.ts:118, src/service/core-parts.ts:151
+  MISSED web src/services/worker/nuq-prefetch-worker.ts  express at src/services/worker/nuq-prefetch-worker.ts:31, src/services/worker/nuq-prefetch-worker.ts:32, src/harness.ts:954
+  MISSED web src/services/worker/nuq-reconciler-worker.ts  express at src/services/worker/nuq-reconciler-worker.ts:55, src/services/worker/nuq-reconciler-worker.ts:56, src/harness.ts:969
+unleash                  1/2       0      1        2        0     0/1       924 1.2s
+  MISSED postgres DATABASE_URL  pg at src/lib/db/db-pool.ts:11, src/lib/util/db-lock.ts:41, src/lib/create-config.ts:606, src/lib/create-config.ts:616, src/lib/create-config.ts:284, src/lib/create-config.ts:288
+  INVENTED postgres TEST_DATABASE_URL  TEST_DATABASE_URL at src/test/e2e/helpers/database-init.ts:66
+  found web src/server.ts  variables: missing HTTP_PORT, PORT
+  INVENTED web src/server-dev.ts  express at src/lib/server-impl.ts:425
+midday                   4/7       0      3        0        0     4/4       665 1.1s
+  MISSED postgres DATABASE_FRA_URL  pg at packages/db/src/client.ts:122, packages/db/src/client.ts:154
+  MISSED postgres DATABASE_IAD_URL  pg at packages/db/src/client.ts:123, packages/db/src/client.ts:154
+  MISSED postgres DATABASE_SJC_URL  pg at packages/db/src/client.ts:124, packages/db/src/client.ts:154
+bull-template            2/2       0      0        0        0     2/2        40 0.3s
+video-transcoding        5/5       0      0        0        0     5/5        21 0.3s
+  found worker apps/sweeper/src/sweeper.ts  (points at a different file than the label)
+backend-toolkit          2/2       0      0        0        0     2/2        79 0.4s
+all resources           13/21      3      5        3        1    12/16  
+all services            12/18      0      6        1        0    11/12  
+
+TUNING                  found   asked missed invented wrong-qs variables  files  time
+ticketdrop               3/3       0      0        0        0     3/3        17 0.3s
+webhooklab               2/2       0      0        0        0     2/2        18 0.3s
+ziplink                  3/3       0      0        0        0     3/3         8 0.2s
+hono-starter             2/2       0      0        0        0     2/2        23 0.2s
+nerv                     2/2       0      0        0        0     2/2         3 0.2s
+hono-open-api-starter    1/1       0      0        0        0     1/1        14 0.2s
+graphile-starter         3/3       0      0        0        1     2/3        29 0.2s
+  found postgres DATABASE_URL  variables: missing AUTH_DATABASE_URL
+  WRONG QUESTION postgres AUTH_DATABASE_URL  AUTH_DATABASE_URL at @app/server/src/middleware/installDatabasePools.ts:35
+polly                    2/2       0      0        0        0     2/2        61 0.5s
+qatrial                  1/1       0      0        0        0     1/1        66 0.4s
+vidforge                 1/1       0      0        0        0     1/1       120 0.4s
+potlock                  3/3       0      0        0        0     3/3       110 0.4s
+job-queue                3/3       0      0        0        0     3/3        22 0.3s
+web-archive              0/0       0      0        0        0     0/0        31 0.3s
+delivertrack-auth        1/1       0      0        0        0     1/1        16 0.2s
+all resources           14/14      0      0        0        1    13/14  
+all services            13/13      0      0        0        0    13/13  
+
+Phase 0 target: find 90%, invent none. FAIL
+  72% found (64% without asking), 4 invented, 1 wrong questions
+error: script "bench" exited with code 1

@@ -1,0 +1,34 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/server.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["apps/api/package.json:7", "apps/api/src/app.ts:8", "apps/api/src/server.ts:9", "apps/api/src/server.ts:14"], "note": "Uses postgres; does not import the queue package." },
+    { "kind": "worker", "entry": "apps/transcoder/src/index.ts", "framework": "", "portEnvs": [], "phase": 0,
+      "evidence": ["apps/transcoder/package.json:7", "apps/transcoder/src/index.ts:344", "packages/queue/src/worker.ts:4"], "note": "BullMQ consumer, created through a helper in packages/queue. Uses postgres and redis." },
+    { "kind": "worker", "entry": "apps/sweeper/src/sweeper.ts", "framework": "", "portEnvs": [], "phase": 0,
+      "evidence": ["apps/sweeper/package.json:7", "apps/sweeper/src/sweeper.ts:137", "apps/sweeper/src/sweeper.ts:68"], "note": "Endless setInterval poller that moves outbox rows from postgres to the queue. Not a queue consumer." },
+    { "kind": "web", "entry": "apps/web/src/app/layout.tsx", "framework": "next", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["apps/web/package.json:8", "apps/web/package.json:14"], "note": "Next.js app started with `next start`; no custom server file. PORT is read by the Next.js CLI, not by repo code." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": [], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["packages/db/src/index.ts:6", "packages/db/src/index.ts:8", "packages/db/src/index.ts:16"],
+      "note": "Drizzle on pg. The connection string is a hardcoded localhost literal, so no environment variable reaches the runtime connection. The code must change before it can use a deployed database." },
+    { "type": "redis", "envs": ["REDIS_HOST", "REDIS_PORT"], "client": "bullmq", "optional": false, "phase": 0,
+      "evidence": ["packages/queue/src/index.ts:3", "packages/queue/src/index.ts:5", "packages/queue/src/index.ts:6", "packages/queue/src/worker.ts:9", "packages/queue/src/worker.ts:10"],
+      "note": "Used by the transcoder and the sweeper." }
+  ],
+  "other": [{ "type": "s3", "evidence": ["packages/s3/src/index.ts:3"] }],
+  "notNeeded": [
+    { "what": "DATABASE_URL", "why": "only read by the drizzle-kit config (dev tooling); the runtime pool ignores it and uses a hardcoded string", "evidence": ["apps/api/drizzle.config.ts:8", "packages/db/src/index.ts:6"] },
+    { "what": "@neondatabase/serverless", "why": "dependency is declared but never imported", "evidence": ["apps/api/package.json:14"] },
+    { "what": "redis for apps/api", "why": "the api declares the queue package but never imports it; only the sweeper and transcoder do", "evidence": ["apps/api/package.json:16", "apps/sweeper/src/sweeper.ts:7", "apps/transcoder/src/index.ts:9"] },
+    { "what": "apps/mobile", "why": "Expo mobile client, not a deployed server process", "evidence": ["apps/mobile/package.json:6"] },
+    { "what": "apps/api/src/scripts", "why": "one-off database scripts that exit when done", "evidence": ["apps/api/src/scripts/checkDatabase.ts:67", "apps/api/src/scripts/addMissingColumns.ts:93"] }
+  ],
+  "doubts": [
+    "Postgres envs: DATABASE_URL is documented in .env.example and is clearly the intended variable, but the runtime code does not use it. Following the rule (variables the code uses to build the address), envs is empty.",
+    "The sweeper is a polling loop, not a queue consumer. It is a separately started process that must stay up, so it is a worker.",
+    "The Next.js app has no entry file that its start command runs. The root layout is used as a stand-in.",
+    "The Next.js portEnvs value comes from `next start` behaviour; no repo code reads PORT there."
+  ]
+}

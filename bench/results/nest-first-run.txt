@@ -1,0 +1,20 @@
+
+NEST                    found   asked missed invented wrong-qs variables  files  time
+nest-ddd                 3/3       0      0        0        0     2/3       229 0.3s
+  found postgres DATABASE_URL  variables: missing DATABASE_URL
+pulse                    3/3       0      0        0        0     3/3        51 0.2s
+nest-ecommerce           2/2       0      0        0        0     2/2        34 0.2s
+nest-jwt-typeorm         2/2       0      0        0        0     2/2        21 0.2s
+payments-webhook         2/2       0      0        0        0     2/2        12 0.2s
+planwear                 3/3       0      0        0        0     3/3        98 0.3s
+nove                     3/3       0      0        0        0     3/3       630 0.6s
+thrivo                   2/2       0      0        0        0     2/2        17 0.2s
+nest-student             2/2       0      0        0        0     2/2        29 0.2s
+ft-back                  2/2       0      0        0        0     2/2        28 0.2s
+all resources           14/14      0      0        0        0    13/14  
+all services            10/10      0      0        0        0    10/10  
+
+No change from the baseline.
+
+Phase 0 target on nest: find 90%, invent none. PASS
+  100% found (100% without asking), 0 invented, 0 wrong questions

@@ -1,0 +1,50 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "backend/src/bootstrap.ts",
+      "framework": "nestjs",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "backend/src/bootstrap.ts:74",
+        "backend/src/bootstrap.ts:83"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL",
+        "DIRECT_URL"
+      ],
+      "client": "prisma",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "backend/src/common/prisma.service.ts:17",
+        "backend/prisma/schema.prisma:11"
+      ]
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "backend/src/rbac/permission-cache.service.ts:51"
+      ]
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "Labelled by the scanner's author while developing it, so this app only guards against regressions."
+  ]
+}

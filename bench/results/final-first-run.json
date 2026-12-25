@@ -1,0 +1,252 @@
+{
+  "afilmory": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at be/apps/core/src/database/database.provider.ts:83, be/apps/core/src/database/database.config.ts:17, be/packages/env/src/index.ts:17, be/apps/core/src/app.factory.ts:57"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at be/packages/redis/src/index.ts:8, be/apps/core/src/redis/redis.provider.ts:19, be/apps/core/src/redis/redis.config.ts:11, be/packages/env/src/index.ts:18, be/apps/core/src/app.factory.ts:61"
+    },
+    {
+      "id": "postgres PG_CONNECTION_STRING",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "postgres at apps/ssr/src/lib/db.ts:31, apps/ssr/src/env.ts:6, apps/ssr/src/env.ts:9, apps/ssr/src/lib/api-guard.ts:6"
+    },
+    {
+      "id": "web be/apps/core/src/index.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "hono at be/apps/core/src/index.ts:25, be/apps/core/src/index.ts:22, be/packages/env/src/index.ts:13, be/apps/core/src/app.factory.ts:36, be/apps/core/vite.config.ts:92, Dockerfile.core:84"
+    },
+    {
+      "id": "web be/apps/oauth-gateway/src/index.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "hono at be/apps/oauth-gateway/src/index.ts:8, be/apps/oauth-gateway/src/config.ts:55, be/apps/oauth-gateway/src/app.ts:21, be/apps/oauth-gateway/vite.config.ts:21, Dockerfile.oauth:29"
+    },
+    {
+      "id": "web apps/ssr/next.config.mjs",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    }
+  ],
+  "deft": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres (no variable)",
+      "group": "resource",
+      "outcome": "wrong-question",
+      "detail": "none at scripts/pilot-preflight.ts:131"
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    }
+  ],
+  "amw": [
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing REDIS_HOST, REDIS_PORT, REDIS_USERNAME, REDIS_PASSWORD"
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing SERVER_PORT"
+    }
+  ],
+  "latexia": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/next.config.mjs",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ],
+  "academia": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ],
+  "thd-scholars": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/bot/src/index.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "telegraf, phase 2"
+    }
+  ],
+  "eventops": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "usdt-queue": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "ani": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web backend/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "cut-portal": [
+    {
+      "id": "postgres POSTGRES_USER",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web backend/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web dashboard/app/layout.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ]
+}

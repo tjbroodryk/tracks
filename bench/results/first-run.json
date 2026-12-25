@@ -1,0 +1,688 @@
+{
+  "kaneo": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing POSTGRES_PASSWORD_FILE"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "asked",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing REDIS_URL, REDIS_CLUSTER_NODES, REDIS_SENTINEL_MASTER_NAME, REDIS_SENTINEL_PASSWORD"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "invented",
+      "detail": "REDIS_URL at apps/api/src/redis/index.ts:148"
+    },
+    {
+      "id": "redis REDIS_CLUSTER_NODES",
+      "group": "resource",
+      "outcome": "wrong-question",
+      "detail": "REDIS_CLUSTER_NODES at apps/api/src/redis/index.ts:135"
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "rote": [
+    {
+      "id": "postgres POSTGRESQL_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web server/server.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "hono at server/server.ts:25, server/server.ts:162, server/server.ts:27, server/Dockerfile:116"
+    }
+  ],
+  "codra": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/node/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "monolith-template": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/server.js",
+      "group": "service",
+      "outcome": "later",
+      "detail": "tanstack-start, phase 2"
+    },
+    {
+      "id": "worker apps/worker/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "firecrawl-api": [
+    {
+      "id": "postgres NUQ_DATABASE_URL",
+      "group": "resource",
+      "outcome": "asked",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing NUQ_DATABASE_URL, NUQ_DATABASE_URL_LISTEN, POSTGRES_HOST, POSTGRES_PORT"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_RATE_LIMIT_URL",
+      "group": "resource",
+      "outcome": "asked",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: extra REDIS_CRAWL_STATE_FALLBACK_URL"
+    },
+    {
+      "id": "redis REDIS_CRAWL_STATE_FALLBACK_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at src/services/redis.ts:194, src/services/redis.ts:196"
+    },
+    {
+      "id": "postgres NUQ_DATABASE_URL",
+      "group": "resource",
+      "outcome": "invented",
+      "detail": "NUQ_DATABASE_URL, NUQ_DATABASE_URL_LISTEN at src/services/worker/nuq.ts:20, src/services/worker/nuq.ts:345"
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/index.ts:252, src/index.ts:191, src/config.ts:24, src/service/core-parts.ts:149, src/harness.ts:898"
+    },
+    {
+      "id": "web src/services/queue-worker.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/services/queue-worker.ts:221, src/services/queue-worker.ts:220, src/service/core-parts.ts:150, src/harness.ts:907"
+    },
+    {
+      "id": "web src/services/worker/nuq-worker.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/services/worker/nuq-worker.ts:8, src/services/worker/nuq-worker-runner.ts:118, src/service/core-parts.ts:151"
+    },
+    {
+      "id": "web src/services/worker/nuq-prefetch-worker.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/services/worker/nuq-prefetch-worker.ts:31, src/services/worker/nuq-prefetch-worker.ts:32, src/harness.ts:954"
+    },
+    {
+      "id": "web src/services/worker/nuq-reconciler-worker.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/services/worker/nuq-reconciler-worker.ts:55, src/services/worker/nuq-reconciler-worker.ts:56, src/harness.ts:969"
+    }
+  ],
+  "unleash": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at src/lib/db/db-pool.ts:11, src/lib/util/db-lock.ts:41, src/lib/create-config.ts:606, src/lib/create-config.ts:616, src/lib/create-config.ts:284, src/lib/create-config.ts:288"
+    },
+    {
+      "id": "postgres TEST_DATABASE_URL",
+      "group": "resource",
+      "outcome": "invented",
+      "detail": "TEST_DATABASE_URL at src/test/e2e/helpers/database-init.ts:66"
+    },
+    {
+      "id": "web src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing HTTP_PORT, PORT"
+    },
+    {
+      "id": "web src/server-dev.ts",
+      "group": "service",
+      "outcome": "invented",
+      "detail": "express at src/lib/server-impl.ts:425"
+    }
+  ],
+  "midday": [
+    {
+      "id": "postgres DATABASE_PRIMARY_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres DATABASE_FRA_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/db/src/client.ts:122, packages/db/src/client.ts:154"
+    },
+    {
+      "id": "postgres DATABASE_IAD_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/db/src/client.ts:123, packages/db/src/client.ts:154"
+    },
+    {
+      "id": "postgres DATABASE_SJC_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/db/src/client.ts:124, packages/db/src/client.ts:154"
+    },
+    {
+      "id": "redis REDIS_QUEUE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "bun, phase 2"
+    },
+    {
+      "id": "redis UPSTASH_REDIS_REST_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "@upstash/redis, phase 2"
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/worker/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/dashboard/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    },
+    {
+      "id": "web apps/website/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    }
+  ],
+  "bull-template": [
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/app.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "video-transcoding": [
+    {
+      "id": "postgres (no variable)",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "worker apps/transcoder/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "worker apps/sweeper/src/sweeper.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": false,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/src/app/layout.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ],
+  "backend-toolkit": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "ticketdrop": [
+    {
+      "id": "postgres POSTGRES_PRISMA_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "webhooklab": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "web apps/server/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ],
+  "ziplink": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "hono-starter": [
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "nerv": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "hono-open-api-starter": [
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "graphile-starter": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing AUTH_DATABASE_URL"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres AUTH_DATABASE_URL",
+      "group": "resource",
+      "outcome": "wrong-question",
+      "detail": "AUTH_DATABASE_URL at @app/server/src/middleware/installDatabasePools.ts:35"
+    },
+    {
+      "id": "web @app/server/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "worker @app/worker",
+      "group": "service",
+      "outcome": "later",
+      "detail": "graphile-worker, phase 2"
+    }
+  ],
+  "polly": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web server/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "qatrial": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "web server/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "vidforge": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "typeorm, phase 2"
+    },
+    {
+      "id": "web apps/backend/src/main.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nestjs, phase 2"
+    },
+    {
+      "id": "worker apps/backend/src/worker-main.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nestjs, phase 2"
+    }
+  ],
+  "potlock": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "job-queue": [
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "web services/backend/src/api/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "worker services/backend/src/worker/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "web-archive": [
+    {
+      "id": "web packages/server",
+      "group": "service",
+      "outcome": "later",
+      "detail": "hono on Cloudflare Workers, phase 2"
+    }
+  ],
+  "delivertrack-auth": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ]
+}

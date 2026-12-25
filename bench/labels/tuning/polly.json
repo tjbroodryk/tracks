@@ -1,0 +1,35 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "server/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "server/index.ts:322"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "server/db.ts:11"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}

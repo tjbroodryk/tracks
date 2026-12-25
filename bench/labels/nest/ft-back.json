@@ -1,0 +1,21 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": [], "phase": 2,
+      "evidence": ["src/main.ts:13", "src/main.ts:47"], "note": "The port is hard-coded to 3000; no environment variable is read for it." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DB_NAME", "DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASSWORD"], "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/app.module.ts:27", "src/app.module.ts:30", "src/app.module.ts:24", "src/config/typeorm.ts:20", "src/config/typeorm.ts:8", "src/config/typeorm.ts:9", "src/config/typeorm.ts:10", "src/config/typeorm.ts:11", "src/config/typeorm.ts:12", "src/config/typeorm.ts:13"],
+      "note": "The app gets its options from configService.get('typeorm'), which is the registerAs('typeorm') config in src/config/typeorm.ts." }
+  ],
+  "other": [
+    { "type": "cloudinary", "evidence": ["src/config/cloudinary.ts:9", "src/users/cloudinary.service.ts:9", "src/users/users.controller.ts:152"] }
+  ],
+  "notNeeded": [
+    { "what": "a second postgres from connectionSource", "why": "This DataSource is exported for the TypeORM migration commands and uses the same config object as the app; the app never initializes it", "evidence": ["src/config/typeorm.ts:22", "package.json:22"] }
+  ],
+  "doubts": [
+    "Cloudinary is a hosted image store reached through its SDK, not a store the authors run. Listed under other because uploaded files are kept there, as they would be in S3; another labeller might call it a third-party API and leave it out.",
+    "pg is a dependency, but no source file imports it; TypeORM loads it as its driver. Labelled phase 2 with client typeorm."
+  ]
+}

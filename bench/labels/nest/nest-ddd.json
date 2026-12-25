@@ -1,0 +1,31 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/bootstrap.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["src/bootstrap.ts:11", "src/bootstrap.ts:17", "src/shared/infra/config/env.validation.ts:35", "src/main.ts:5", "Dockerfile:46"],
+      "note": "The start command runs src/main.ts, which loads tracing and then imports src/bootstrap.ts. BullMQ workers, the outbox relay and scheduled jobs run inside this process." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/shared/infra/database/database.module.ts:12", "src/shared/infra/database/database.module.ts:17", "src/shared/infra/database/postgres-options.ts:6", "src/shared/infra/database/postgres-options.ts:36", "src/shared/infra/config/env.validation.ts:39", "src/app.module.ts:39"],
+      "note": "The other DATABASE_* variables are pool size and timeouts, so they are left out." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["src/shared/infra/redis/queue-redis.connection.ts:26", "src/shared/infra/redis/queue-redis.connection.ts:27", "src/shared/infra/redis/queue-redis.connection.ts:28", "src/shared/infra/redis/cache-redis.connection.ts:24", "src/shared/infra/redis/cache-redis.connection.ts:25", "src/shared/infra/config/env.validation.ts:68", "src/app.module.ts:40"],
+      "note": "One store with three clients on the same variable: two ioredis connections (BullMQ queues and rate limit) and one @keyv/redis client (cache)." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "a second web service from src/openapi.ts", "why": "it calls NestFactory.create in preview mode to write openapi.json, then closes; it never listens or connects", "evidence": ["src/openapi.ts:21", "src/openapi.ts:22", "src/openapi.ts:30"] },
+    { "what": "extra postgres databases from the five *.data-source.ts files", "why": "used only by the migration CLI, with the same DATABASE_URL", "evidence": ["src/shared/infra/outbox/outbox.data-source.ts:13", "src/modules/identity/infra/database/typeorm/identity.data-source.ts:14", "src/modules/catalog/database/catalog.data-source.ts:12", "src/modules/inventory/infra/database/typeorm/inventory.data-source.ts:14", "src/modules/orders/infra/database/typeorm/orders.data-source.ts:14"] },
+    { "what": "a separate redis for the cache", "why": "the cache client reads the same REDIS_URL as the queues", "evidence": ["src/shared/infra/redis/cache-redis.connection.ts:25"] },
+    { "what": "a separate worker service", "why": "BullMQ workers are created by providers inside the web process", "evidence": ["src/shared/infra/messaging/event-workers.ts:37", "src/shared/infra/jobs/scheduled-job.processor.ts:57"] },
+    { "what": "postgres and redis clients in scripts/worktree.mjs", "why": "development tooling", "evidence": ["scripts/worktree.mjs:121", "scripts/worktree.mjs:141"] },
+    { "what": "postgres and redis connections in test helpers", "why": "only used in tests", "evidence": ["test/helpers/redis.ts:20", "test/helpers/database.ts:31"] },
+    { "what": "the DataSource in plop-templates", "why": "a code generator template, not runtime code", "evidence": ["plop-templates/module/data-source.hbs:12"] }
+  ],
+  "doubts": [
+    "Entry: the general rule (first file the start command runs) gives src/main.ts, but the NestJS rule (the file that calls NestFactory.create) gives src/bootstrap.ts. I followed the NestJS rule because it is more specific.",
+    "Redis client: ioredis (queues, rate limit) and @keyv/redis (cache) share one store. I recorded ioredis, which also makes it phase 0.",
+    "Redis is not optional: REDIS_URL is required, and with the default JOBS_ENABLED=true startup fails if the job scheduler cannot register (src/shared/infra/jobs/scheduled-job.processor.ts:53). The cache alone would tolerate Redis being down.",
+    "The app also needs an SMTP server (SMTP_URL, src/modules/notifications/infra/notifications.module.ts:25). It is not a backing store, so it is not in `other`; mailpit in docker-compose is only its local stand-in."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/index.ts", "framework": "hono", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["apps/api/src/index.ts:5", "apps/api/src/app.ts:19", "apps/api/src/env.ts:10", "apps/api/package.json:14", "apps/api/tsup.config.ts:4"],
+      "note": "The start command runs dist/index.js, built by tsup from src/index.ts." },
+    { "kind": "web", "entry": "apps/web/next.config.ts", "framework": "next", "portEnvs": [], "phase": 2,
+      "evidence": ["apps/web/package.json:8"],
+      "note": "Next.js front end started with next start -p 3010, so the port is fixed. There is no server entry file of its own, so the config file stands in for it." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "postgres", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/db/index.ts:6", "apps/api/src/env.ts:12"],
+      "note": "Drizzle on postgres.js. The zod env module supplies a localhost default." }
+  ],
+  "other": [
+    { "type": "s3", "evidence": ["apps/api/src/lib/storage.ts:15"] }
+  ],
+  "notNeeded": [
+    { "what": "academia_test database", "why": "only created and used by the integration tests", "evidence": ["apps/api/vitest.integration.config.ts:5", "apps/api/test/global-setup.ts:10", "apps/api/test/global-setup.ts:15"] },
+    { "what": "postgres for apps/web", "why": "the web app imports only types from @academia/api and reaches the data over HTTP", "evidence": ["apps/web/src/lib/server-api.ts:2"] }
+  ],
+  "doubts": [
+    "DATABASE_URL has a default pointing at the local Docker database, so the process starts without the variable. Postgres is still required, because the app does not work without a database.",
+    "The S3 store (DigitalOcean Spaces) is optional: uploads return an error when the SPACES_* variables are missing. Stripe, Resend and Cloudflare Stream are external APIs, not backing stores, so they are not listed."
+  ]
+}

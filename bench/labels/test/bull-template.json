@@ -1,0 +1,22 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/app.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["package.json:7", "src/app.ts:10", "src/setupServer.ts:100", "src/setupServer.ts:125", "src/config.ts:31"],
+      "note": "Express app wrapped in http.Server with Socket.IO; listens on config.PORT. Bull job processors run inside this process." }
+  ],
+  "resources": [
+    { "type": "redis", "envs": ["REDIS_HOST"], "client": "redis, bull", "optional": false, "phase": 0,
+      "evidence": ["src/config.ts:38", "src/setupServer.ts:116", "src/shared/services/redis/base.cache.ts:12", "src/shared/services/queues/base.queue.ts:22", "src/config.ts:54"],
+      "note": "REDIS_HOST holds a full redis:// URL despite its name. Shared by the Socket.IO adapter, the user cache and the Bull queues. Startup throws if it is undefined." }
+  ],
+  "other": [{ "type": "mongodb", "evidence": ["src/setupDatabase.ts:12", "src/config.ts:30"] }],
+  "notNeeded": [
+    { "what": "postgres", "why": "DATABASE_URI is a MongoDB address used by mongoose, not Postgres", "evidence": ["src/config.ts:27", "src/config.ts:30", "src/setupDatabase.ts:12"] },
+    { "what": "worker", "why": "files under src/shared/workers only export job handlers; the queues register them inside the web process", "evidence": ["src/shared/workers/auth.worker.ts:24", "src/shared/services/queues/auth.queue.ts:13"] },
+    { "what": "bullmq", "why": "dependency is declared but never imported; the queues use bull", "evidence": ["package.json:32", "src/shared/services/queues/base.queue.ts:1"] }
+  ],
+  "doubts": [
+    "The README architecture diagram shows a separate worker process, but no script or entry file starts one, so no worker is listed.",
+    "Cache, Socket.IO and queues are different uses of Redis but share one variable, so they are one resource."
+  ]
+}

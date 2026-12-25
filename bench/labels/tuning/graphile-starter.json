@@ -1,0 +1,69 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "@app/server/src/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "@app/server/src/index.ts:62"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "worker",
+      "entry": "@app/worker",
+      "framework": "graphile-worker",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": [
+        "@app/worker/package.json"
+      ],
+      "note": "started through the graphile-worker binary"
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL",
+        "AUTH_DATABASE_URL"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "@app/server/src/middleware/installDatabasePools.ts:28",
+        "@app/server/src/middleware/installDatabasePools.ts:35"
+      ],
+      "note": "one database, two roles"
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "redis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "@app/server/src/middleware/installSession.ts:27"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [
+    {
+      "what": "second postgres",
+      "why": "AUTH_DATABASE_URL is the same database as another user",
+      "evidence": [
+        "@app/server/src/middleware/installDatabasePools.ts:35"
+      ]
+    }
+  ],
+  "doubts": []
+}

@@ -1,0 +1,29 @@
+{
+  "services": [
+    { "kind": "web", "entry": "backend/src/index.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["backend/src/index.ts:13", "backend/src/index.ts:14", "backend/src/index.ts:17", "backend/src/index.ts:41", "backend/package.json:6"],
+      "note": "Express is wrapped in http.createServer and shared with Socket.IO, so listen is called on the http server." },
+    { "kind": "web", "entry": "dashboard/app/layout.tsx", "framework": "next", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["dashboard/package.json:8", "dashboard/package.json:30", "dashboard/app/layout.tsx:18"],
+      "note": "Next.js dashboard. PORT is read by next start itself, not by repo code." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["POSTGRES_USER", "POSTGRES_HOST", "POSTGRES_DB", "POSTGRES_PASSWORD", "POSTGRES_PORT"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["backend/src/models/database.ts:7", "backend/src/models/database.ts:8", "backend/src/models/database.ts:9", "backend/src/models/database.ts:10", "backend/src/models/database.ts:11", "backend/src/models/database.ts:12", "backend/src/index.ts:27", "backend/src/index.ts:29"],
+      "note": "Built from separate variables, with no URL. The process exits if the database cannot be initialized." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "redis", "why": "claimed in the README, but there is no dependency or code for it", "evidence": ["README.md:31"] },
+    { "what": "prisma", "why": "claimed in the README, but the code uses pg directly", "evidence": ["README.md:32"] },
+    { "what": "supabase client", "why": "unused dependency; no source file imports it", "evidence": ["backend/package.json:29"] },
+    { "what": "kysely", "why": "unused dependency; no source file imports it", "evidence": ["backend/package.json:35"] },
+    { "what": "seed scripts", "why": "one-off scripts that reuse the same pool", "evidence": ["backend/src/seed.ts:37", "backend/src/seeds/admin.seed.ts:36"] },
+    { "what": "service for extension", "why": "a browser extension bundled with webpack, not a server", "evidence": ["extension/package.json:8"] }
+  ],
+  "doubts": [
+    "The dashboard has no deployment config in the repo, but it has a production start script (dashboard/package.json:8), so it is listed as phase 2.",
+    "Next.js has no single entry file, because next start runs the framework. Settled on the root layout as the entry.",
+    "PORT for the dashboard comes from Next.js itself and not from repo code. Someone counting only variables in source would leave portEnvs empty."
+  ]
+}

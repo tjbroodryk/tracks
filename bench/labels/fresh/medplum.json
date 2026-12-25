@@ -1,0 +1,229 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "packages/server/src/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "MEDPLUM_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/index.ts:47",
+        "packages/server/src/index.ts:48",
+        "Dockerfile:48",
+        "packages/server/src/config/loader.ts:288"
+      ],
+      "note": "The port is config.port; in env mode MEDPLUM_PORT is renamed to it by a loop over process.env. BullMQ workers run inside this process."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "MEDPLUM_DATABASE_HOST",
+        "MEDPLUM_DATABASE_PORT",
+        "MEDPLUM_DATABASE_DBNAME",
+        "MEDPLUM_DATABASE_USERNAME",
+        "MEDPLUM_DATABASE_PASSWORD"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/database.ts:122",
+        "packages/server/src/database.ts:60",
+        "packages/server/src/config/loader.ts:297"
+      ],
+      "note": "Variable names never appear literally: the loader strips MEDPLUM_DATABASE_ and camel-cases the rest."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "MEDPLUM_READONLY_DATABASE_HOST",
+        "MEDPLUM_READONLY_DATABASE_PORT",
+        "MEDPLUM_READONLY_DATABASE_DBNAME",
+        "MEDPLUM_READONLY_DATABASE_USERNAME",
+        "MEDPLUM_READONLY_DATABASE_PASSWORD"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/database.ts:62",
+        "packages/server/src/config/loader.ts:306"
+      ],
+      "note": "Read replica, only opened when configured."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "MEDPLUM_SHARDS"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/database.ts:71",
+        "packages/server/src/config/utils.ts:262"
+      ],
+      "note": "Extra shard databases; one JSON variable holds the settings of every shard."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "MEDPLUM_REDIS_HOST",
+        "MEDPLUM_REDIS_PORT",
+        "MEDPLUM_REDIS_PASSWORD",
+        "MEDPLUM_REDIS_DB"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/redis.ts:45",
+        "packages/server/src/config/loader.ts:331",
+        "packages/server/src/workers/utils.ts:468"
+      ],
+      "note": "Default Redis, also used by BullMQ unless a background jobs Redis is set."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "MEDPLUM_CACHE_REDIS_HOST",
+        "MEDPLUM_CACHE_REDIS_PORT",
+        "MEDPLUM_CACHE_REDIS_PASSWORD",
+        "MEDPLUM_CACHE_REDIS_DB"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/redis.ts:51",
+        "packages/server/src/config/loader.ts:315"
+      ],
+      "note": "Separate cache Redis; the default is used when unset."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "MEDPLUM_RATE_LIMIT_REDIS_HOST",
+        "MEDPLUM_RATE_LIMIT_REDIS_PORT",
+        "MEDPLUM_RATE_LIMIT_REDIS_PASSWORD",
+        "MEDPLUM_RATE_LIMIT_REDIS_DB"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/redis.ts:57",
+        "packages/server/src/config/loader.ts:319"
+      ],
+      "note": "Separate rate-limit Redis; the default is used when unset."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "MEDPLUM_PUBSUB_REDIS_HOST",
+        "MEDPLUM_PUBSUB_REDIS_PORT",
+        "MEDPLUM_PUBSUB_REDIS_PASSWORD",
+        "MEDPLUM_PUBSUB_REDIS_DB"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/redis.ts:63",
+        "packages/server/src/config/loader.ts:323"
+      ],
+      "note": "Separate pub/sub Redis; the default is used when unset."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "MEDPLUM_BACKGROUND_JOBS_REDIS_HOST",
+        "MEDPLUM_BACKGROUND_JOBS_REDIS_PORT",
+        "MEDPLUM_BACKGROUND_JOBS_REDIS_PASSWORD",
+        "MEDPLUM_BACKGROUND_JOBS_REDIS_DB"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/server/src/redis.ts:69",
+        "packages/server/src/config/loader.ts:327",
+        "packages/server/src/workers/utils.ts:468"
+      ],
+      "note": "Separate BullMQ Redis; the default is used when unset."
+    }
+  ],
+  "other": [
+    {
+      "type": "s3",
+      "evidence": [
+        "packages/server/src/cloud/aws/storage.ts:43"
+      ]
+    },
+    {
+      "type": "gcs",
+      "evidence": [
+        "packages/server/src/cloud/gcp/storage.ts:18"
+      ]
+    },
+    {
+      "type": "azure-blob",
+      "evidence": [
+        "packages/server/src/cloud/azure/storage.ts:24"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "postgres via POSTGRES_HOST / POSTGRES_PORT",
+      "why": "only read by loadTestConfig",
+      "evidence": [
+        "packages/server/src/config/loader.ts:207",
+        "packages/server/src/config/loader.ts:213",
+        "packages/server/src/config/loader.ts:214",
+        "packages/server/src/config/loader.ts:263"
+      ]
+    },
+    {
+      "what": "postgres client on localhost",
+      "why": "migration generator script with hardcoded address",
+      "evidence": [
+        "packages/server/src/migrations/migrate-main.ts:27"
+      ]
+    },
+    {
+      "what": "packages/agent as a worker",
+      "why": "program that customers install on their own premises; CI publishes it as installers and binaries",
+      "evidence": [
+        "packages/agent/src/main.ts:87",
+        "packages/agent/Dockerfile:23",
+        ".github/workflows/publish.yml:388"
+      ]
+    },
+    {
+      "what": "packages/app as a web service",
+      "why": "static files served by nginx, no Node server",
+      "evidence": [
+        "packages/app/Dockerfile:1"
+      ]
+    },
+    {
+      "what": "background workers as a separate service",
+      "why": "BullMQ workers are started inside the server process",
+      "evidence": [
+        "packages/server/src/workers/index.ts:47"
+      ]
+    }
+  ],
+  "doubts": [
+    "The four purpose-specific Redis configs fall back to the default Redis. Each opens its own additional client when configured, so they are listed as separate optional resources rather than merged.",
+    "The server can load config from a file, AWS, GCP, Azure or env. Env names are those of the env loader, which the full-stack compose file uses. Without the env config argument none of them is read.",
+    "MEDPLUM_SHARDS is listed as one optional resource although it can describe any number of databases.",
+    "The Redis config is spread into ioredis, so any other option (such as MEDPLUM_REDIS_USERNAME) would also be passed through. Only the fields of the declared config type are listed.",
+    "packages/agent is a long-running daemon with a Dockerfile, so it could be labelled a worker. It is left out because it is distributed to customers rather than deployed by the authors."
+  ]
+}

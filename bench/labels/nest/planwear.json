@@ -1,0 +1,29 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["src/main.ts:12", "src/main.ts:35", "Procfile:1"], "note": "" }
+  ],
+  "resources": [
+    { "type": "postgres",
+      "envs": ["TYPEORM_HOST", "TYPEORM_PORT", "TYPEORM_USERNAME", "TYPEORM_PASSWORD", "TYPEORM_DATABASE"],
+      "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/app.module.ts:86", "src/app.module.ts:89", "src/app.module.ts:90", "src/app.module.ts:91", "src/app.module.ts:92", "src/app.module.ts:93", "src/app.module.ts:94"], "note": "" },
+    { "type": "redis", "envs": ["REDIS_HOST", "REDIS_PORT"], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["src/components/iam/authentication/refresh-token.ids.storage.ts:30", "src/components/iam/authentication/refresh-token.ids.storage.ts:31", "src/components/iam/authentication/refresh-token.ids.storage.ts:32", "src/components/iam/iam.module.ts:39", "src/app.module.ts:127", "src/components/iam/authentication/authentication.service.ts:92"],
+      "note": "Stores refresh token ids. Connects at application bootstrap. The variables are missing from .env.example." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "DATABASE_URL", "why": "commented out in the TypeORM options", "evidence": ["src/app.module.ts:88"] },
+    { "what": "DATABASE_HOST and DATABASE_PORT", "why": "loaded into config as database.host and database.port, but nothing reads those keys", "evidence": ["src/config/app.config.ts:4", "src/config/app.config.ts:5"] },
+    { "what": "cache store from @nestjs/cache-manager", "why": "only HttpCacheInterceptor imports it; that class is never used by the app and no CacheModule is registered", "evidence": ["package.json:25", "src/common/interceptors/http-cache.interceptor.ts:2"] },
+    { "what": "second postgres from TypeOrmModule.forRoot({})", "why": "only in an e2e test", "evidence": ["test/article/articles.e2e-spec.ts:21"] },
+    { "what": "test-db", "why": "commented-out docker-compose service", "evidence": ["docker-compose.yml:15"] }
+  ],
+  "doubts": [
+    "Redis is marked required. The process may still start without it because ioredis connects in the background, but sign-in and token refresh depend on it.",
+    "Redis is phase 0 because it uses ioredis directly, although the service around it is phase 2.",
+    "Twilio (src/app.module.ts:79) is an external SMS API, not a backing store, so it is not in other.",
+    "MulterModule is set to write to ./src/files (src/app.module.ts:121), but no file interceptor is used anywhere, so no file storage is listed."
+  ]
+}

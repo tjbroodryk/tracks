@@ -1,0 +1,143 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/main.ts",
+      "framework": "express",
+      "portEnvs": [
+        "SERVER_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/main.ts:39",
+        "src/main.ts:188",
+        "src/config/env.config.ts:512",
+        "package.json:9"
+      ],
+      "note": "Listens on an http or https server that wraps the Express app."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_CONNECTION_URI"
+      ],
+      "client": "prisma",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "src/api/repository/repository.service.ts:31",
+        "src/api/repository/repository.service.ts:36",
+        "src/config/env.config.ts:541"
+      ],
+      "note": "Prisma with the @prisma/adapter-pg driver adapter."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "CHATWOOT_IMPORT_DATABASE_CONNECTION_URI"
+      ],
+      "client": "pg",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "src/api/integrations/chatbot/chatwoot/libs/postgres.client.ts:16",
+        "src/api/integrations/chatbot/chatwoot/libs/postgres.client.ts:51",
+        "src/config/env.config.ts:905"
+      ],
+      "note": "The database of an external Chatwoot install, used for history import and labels."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "CACHE_REDIS_URI"
+      ],
+      "client": "redis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "src/cache/rediscache.client.ts:19",
+        "src/config/env.config.ts:930",
+        "src/cache/cacheengine.ts:19"
+      ],
+      "note": "Only used when CACHE_REDIS_ENABLED is true; a local cache is the alternative."
+    }
+  ],
+  "other": [
+    {
+      "type": "mysql",
+      "evidence": [
+        "src/api/repository/repository.service.ts:27"
+      ]
+    },
+    {
+      "type": "s3",
+      "evidence": [
+        "src/api/integrations/storage/s3/libs/minio.server.ts:18"
+      ]
+    },
+    {
+      "type": "rabbitmq",
+      "evidence": [
+        "src/api/integrations/event/rabbitmq/rabbitmq.controller.ts:48"
+      ]
+    },
+    {
+      "type": "nats",
+      "evidence": [
+        "src/api/integrations/event/nats/nats.controller.ts:26"
+      ]
+    },
+    {
+      "type": "kafka",
+      "evidence": [
+        "src/api/integrations/event/kafka/kafka.controller.ts:65"
+      ]
+    },
+    {
+      "type": "sqs",
+      "evidence": [
+        "src/api/integrations/event/sqs/sqs.controller.ts:26"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "POSTGRES_DATABASE / POSTGRES_USERNAME / POSTGRES_PASSWORD",
+      "why": "only configure the compose Postgres container; app code never reads them",
+      "evidence": [
+        "docker-compose.yaml:62",
+        ".env.example:69"
+      ]
+    },
+    {
+      "what": "DATABASE_BOUNCER_CONNECTION_URI",
+      "why": "commented-out example that no code reads",
+      "evidence": [
+        ".env.example:79"
+      ]
+    },
+    {
+      "what": "DATABASE_URL",
+      "why": "only exported and echoed by the deploy script; the app and Prisma config use DATABASE_CONNECTION_URI",
+      "evidence": [
+        "Docker/scripts/deploy_database.sh:10",
+        "prisma.config.ts:26"
+      ]
+    },
+    {
+      "what": "frontend service in compose",
+      "why": "separate prebuilt manager image serving static files",
+      "evidence": [
+        "docker-compose.yaml:24"
+      ]
+    }
+  ],
+  "doubts": [
+    "DATABASE_PROVIDER selects Postgres or MySQL for the same URI. Postgres is the default, so it is labelled as required and MySQL is under other.",
+    "The Prisma client uses an adapter built on pg, but the app never opens a pg connection itself, so the main database is phase 2.",
+    "The Chatwoot database belongs to another product. It is listed because runtime code connects to it, and is optional.",
+    "Redis is enabled in the example env files, but the app starts without it, so it is optional."
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/index.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/index.ts:252",
+        "src/index.ts:191",
+        "src/config.ts:24",
+        "src/service/core-parts.ts:149",
+        "src/harness.ts:898"
+      ],
+      "note": "Public API. An optional second internal admin listener uses ADMIN_INTERNAL_PORT (src/index.ts:219)."
+    },
+    {
+      "kind": "web",
+      "entry": "src/services/queue-worker.ts",
+      "framework": "express",
+      "portEnvs": [
+        "WORKER_PORT",
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/services/queue-worker.ts:221",
+        "src/services/queue-worker.ts:220",
+        "src/service/core-parts.ts:150",
+        "src/harness.ts:907"
+      ],
+      "note": "Queue consumer that also opens its own Express server for liveness and metrics."
+    },
+    {
+      "kind": "web",
+      "entry": "src/services/worker/nuq-worker.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NUQ_WORKER_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/services/worker/nuq-worker.ts:8",
+        "src/services/worker/nuq-worker-runner.ts:118",
+        "src/service/core-parts.ts:151"
+      ],
+      "note": "Queue consumer; the Express health and metrics server is opened in nuq-worker-runner.ts. Several copies run."
+    },
+    {
+      "kind": "web",
+      "entry": "src/services/worker/nuq-prefetch-worker.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NUQ_PREFETCH_WORKER_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/services/worker/nuq-prefetch-worker.ts:31",
+        "src/services/worker/nuq-prefetch-worker.ts:32",
+        "src/harness.ts:954"
+      ],
+      "note": "Background loop with its own Express health and metrics server."
+    },
+    {
+      "kind": "web",
+      "entry": "src/services/worker/nuq-reconciler-worker.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NUQ_RECONCILER_WORKER_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/services/worker/nuq-reconciler-worker.ts:55",
+        "src/services/worker/nuq-reconciler-worker.ts:56",
+        "src/harness.ts:969"
+      ],
+      "note": "Background loop with its own Express health and metrics server."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "NUQ_DATABASE_URL",
+        "NUQ_DATABASE_URL_LISTEN",
+        "POSTGRES_HOST",
+        "POSTGRES_PORT",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_DB"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/services/worker/nuq.ts:20",
+        "src/services/worker/nuq.ts:21",
+        "src/services/worker/nuq.ts:347",
+        "src/harness.ts:588",
+        "src/harness.ts:591"
+      ],
+      "note": "Job queue database. The harness builds NUQ_DATABASE_URL from POSTGRES_* when it is unset."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/services/queue-service.ts:13",
+        "src/services/queue-service.ts:26",
+        "src/services/worker/redis.ts:78",
+        "src/service/defaults.ts:385"
+      ],
+      "note": "BullMQ precrawl queue, semaphores and idempotency."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_RATE_LIMIT_URL",
+        "REDIS_EVICT_URL",
+        "REDIS_CRAWL_STATE_URL"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/services/redis.ts:19",
+        "src/services/redis.ts:103",
+        "src/services/redis.ts:184",
+        "src/services/redlock.ts:100"
+      ],
+      "note": "Rate limits, locks, cache and crawl state. The last two variables override the first and fall back to it."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_CRAWL_STATE_FALLBACK_URL"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "src/services/redis.ts:194",
+        "src/services/redis.ts:196"
+      ],
+      "note": "Previous crawl state store, only connected while moving to a new one. No fallback: null when unset."
+    }
+  ],
+  "other": [
+    {
+      "type": "rabbitmq",
+      "evidence": [
+        "src/services/worker/nuq.ts:238"
+      ]
+    },
+    {
+      "type": "foundationdb",
+      "evidence": [
+        "src/services/worker/nuq-fdb/client.ts:50"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "postgres (harness client)",
+      "why": "a readiness check on the same queue database, made from the POSTGRES_* values; not a second store",
+      "evidence": [
+        "src/harness.ts:551"
+      ]
+    },
+    {
+      "what": "postgres (test pool)",
+      "why": "only used in a test",
+      "evidence": [
+        "src/__tests__/nuq-postgres.test.ts:27"
+      ]
+    },
+    {
+      "what": "redis (test client)",
+      "why": "only used in a test",
+      "evidence": [
+        "src/__tests__/nuq-fdb/router.test.ts:357"
+      ]
+    },
+    {
+      "what": "web service src/harness.ts",
+      "why": "supervisor that spawns the real services; it opens no HTTP server",
+      "evidence": [
+        "src/harness.ts:877",
+        "Dockerfile:144"
+      ]
+    }
+  ],
+  "doubts": [
+    "The Docker image starts src/harness.ts, which spawns `node dist/src/main.js <role>` for every service, so strictly every service's first file is src/main.ts. Listed the per-role file instead: it tells the services apart, can be started directly, and is what the authors' Kubernetes manifests run for the API, queue-worker, nuq-worker and prefetch worker.",
+    "The four worker processes consume queues or run loops, but each opens its own Express server for health and metrics. The rules define a worker as having no HTTP server of its own, so they are listed as web.",
+    "src/services/worker/nuq-fdb-worker.ts replaces nuq-worker, and the prefetch and reconciler processes are not started, when NUQ_BACKEND=fdb. That backend is marked experimental and off by default, so it is not listed. A report of it as a service is arguably right.",
+    "REDIS_EVICT_URL and REDIS_CRAWL_STATE_URL serve separate purposes and may be separate stores in production, but both fall back to REDIS_RATE_LIMIT_URL, so they are merged with it.",
+    "REDIS_CRAWL_STATE_FALLBACK_URL is a temporary migration aid. It has no default and names a different store, so it is a separate optional resource.",
+    "Postgres is not used for the queue when NUQ_BACKEND=fdb. Marked required because Postgres is the default backend.",
+    "PORT is listed for queue-worker because of `WORKER_PORT || PORT`, though WORKER_PORT defaults to 3005 and PORT is only reached when WORKER_PORT is empty or 0."
+  ]
+}

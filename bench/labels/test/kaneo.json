@@ -1,0 +1,115 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "apps/api/src/index.ts",
+      "framework": "hono",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "apps/api/src/index.ts:463",
+        "apps/api/src/index.ts:516",
+        "apps/api/Dockerfile:139"
+      ],
+      "note": "Port is hardcoded to 1337 (index.ts:448); no env variable sets it. The webhook worker and scheduler run inside this process."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL",
+        "POSTGRES_HOST",
+        "POSTGRES_PORT",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD",
+        "POSTGRES_PASSWORD_FILE",
+        "POSTGRES_DB"
+      ],
+      "client": "pg",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "apps/api/src/database/index.ts:199",
+        "apps/api/src/database/resolve-database-url.ts:59",
+        "apps/api/src/database/resolve-database-url.ts:63",
+        "apps/api/src/database/resolve-database-url.ts:70",
+        "apps/api/src/database/resolve-database-url.ts:72",
+        "apps/api/src/database/resolve-database-url.ts:73",
+        "apps/api/src/database/resolve-database-url.ts:74",
+        "apps/api/src/utils/file-secret.ts:10"
+      ],
+      "note": "Drizzle on pg. DATABASE_URL wins; otherwise the URL is built from the POSTGRES_* variables. POSTGRES_PASSWORD_FILE is the path of a file holding the password, read through a computed variable name."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL",
+        "REDIS_CLUSTER_NODES",
+        "REDIS_SENTINELS",
+        "REDIS_SENTINEL_MASTER_NAME",
+        "REDIS_PASSWORD",
+        "REDIS_SENTINEL_PASSWORD"
+      ],
+      "client": "ioredis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "apps/api/src/redis/index.ts:135",
+        "apps/api/src/redis/index.ts:140",
+        "apps/api/src/redis/index.ts:148",
+        "apps/api/src/redis/index.ts:100",
+        "apps/api/src/redis/index.ts:109",
+        "apps/api/src/redis/index.ts:114",
+        "apps/api/src/redis/index.ts:115",
+        "apps/api/src/redis/index.ts:116",
+        "apps/api/src/redis/index.ts:121",
+        "apps/api/src/ws/index.ts:294"
+      ],
+      "note": "Pub/sub for WebSockets. Cluster, sentinel and standalone are three ways to reach the same store. Falls back to an in-memory adapter when none is set."
+    }
+  ],
+  "other": [
+    {
+      "type": "s3",
+      "evidence": [
+        "apps/api/src/storage/s3.ts:239"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "web service for apps/site (Next.js)",
+      "why": "static export published to GitHub Pages, so no server runs",
+      "evidence": [
+        "apps/site/next.config.mjs:3"
+      ]
+    },
+    {
+      "what": "web service for apps/web",
+      "why": "static Vite build served by nginx, not a Node server",
+      "evidence": [
+        "apps/web/Dockerfile:72"
+      ]
+    },
+    {
+      "what": "service for packages/mcp",
+      "why": "published stdio CLI/library, not a deployed server",
+      "evidence": [
+        "packages/mcp/package.json:16"
+      ]
+    },
+    {
+      "what": "separate postgres clients in tests",
+      "why": "pg clients in tests/api-integration are only used by tests",
+      "evidence": [
+        "tests/api-integration/helpers/database.ts:43"
+      ]
+    }
+  ],
+  "doubts": [
+    "REDIS_SENTINEL_MASTER_NAME and REDIS_SENTINEL_PASSWORD are included because they decide which server is reached and how to log in to it. REDIS_SENTINEL_TLS is left out as a TLS flag.",
+    "POSTGRES_PASSWORD_FILE holds a path and not the password itself. Included because the code uses it to build the address.",
+    "The nginx container for apps/web is deployed but serves static files only, so it is not listed as a service."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "src/server.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "src/server.ts:10"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "redis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "src/store.ts:29"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [
+    {
+      "what": "second redis",
+      "why": "createClient() with no arguments exists only for its type",
+      "evidence": [
+        "src/store.ts:3"
+      ]
+    }
+  ],
+  "doubts": []
+}

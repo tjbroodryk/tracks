@@ -1,0 +1,408 @@
+[
+  {
+    "name": "kaneo",
+    "set": "test",
+    "repo": "usekaneo/kaneo",
+    "sha": "dbe13ef8d89355992ccda4a44195871b2f852044",
+    "root": "."
+  },
+  {
+    "name": "rote",
+    "set": "test",
+    "repo": "Rabithua/Rote",
+    "sha": "a9ca5bd570a7b3595cc7604a2fff02d7a9cc8839",
+    "root": "."
+  },
+  {
+    "name": "codra",
+    "set": "test",
+    "repo": "devarshishimpi/codra",
+    "sha": "d4de4d48948eacbc0dcb6f7fea63b0fc55b3a99e",
+    "root": "."
+  },
+  {
+    "name": "monolith-template",
+    "set": "test",
+    "repo": "FatwaArya/monolith-template",
+    "sha": "a1939f9d79fa1eb853c077ca7e73c7298ea64f9a",
+    "root": "."
+  },
+  {
+    "name": "firecrawl-api",
+    "set": "test",
+    "repo": "firecrawl/firecrawl",
+    "sha": "25528c1c5e872a67638ddabebeffc331f6d77db2",
+    "root": "apps/api"
+  },
+  {
+    "name": "unleash",
+    "set": "test",
+    "repo": "Unleash/unleash",
+    "sha": "d38426175729fb3129c8872330eb4f121f168245",
+    "root": "."
+  },
+  {
+    "name": "midday",
+    "set": "test",
+    "repo": "midday-ai/midday",
+    "sha": "51587319f26a0ffaa9dfccab1920373cb65689b7",
+    "root": "."
+  },
+  {
+    "name": "bull-template",
+    "set": "test",
+    "repo": "hassonor/ts-node-express-redis-bull-template",
+    "sha": "7f16346c96b96deb78be6b6fbeb15b1986c3002e",
+    "root": "."
+  },
+  {
+    "name": "video-transcoding",
+    "set": "test",
+    "repo": "MistakenPirate/video-transcoding",
+    "sha": "22ff33d9110287e63b519a96872361e60b503378",
+    "root": "."
+  },
+  {
+    "name": "backend-toolkit",
+    "set": "test",
+    "repo": "muneebhashone/typescript-backend-toolkit",
+    "sha": "33050db22988cbf3d59c15b083b84cec74ba56bd",
+    "root": "."
+  },
+  {
+    "name": "ticketdrop",
+    "set": "tuning",
+    "repo": "riqthedev/ticketdrop",
+    "sha": "e3becaee39a3f534b96037992e4f058c703e83f8",
+    "root": "."
+  },
+  {
+    "name": "webhooklab",
+    "set": "tuning",
+    "repo": "PrinceXDev/WebhookLab",
+    "sha": "a42d61d9e691d2e2b30f269d26ff211844bcdf02",
+    "root": "."
+  },
+  {
+    "name": "ziplink",
+    "set": "tuning",
+    "repo": "felipebrgs1/ziplink",
+    "sha": "bfb6732f6164466f9438a9e2f622d9bc61ea1857",
+    "root": "."
+  },
+  {
+    "name": "hono-starter",
+    "set": "tuning",
+    "repo": "Joker666/hono-starter",
+    "sha": "87b8d423ef341c3d5d5a05cd5d2fbe32d1169ce4",
+    "root": "."
+  },
+  {
+    "name": "nerv",
+    "set": "tuning",
+    "repo": "maxim-grin/nerv",
+    "sha": "6c4bba24bc952663573d14fff12bb1a632792041",
+    "root": "."
+  },
+  {
+    "name": "hono-open-api-starter",
+    "set": "tuning",
+    "repo": "w3cj/hono-open-api-starter",
+    "sha": "0d5f3bf523f525667d58edb38011e377e5898fc4",
+    "root": "."
+  },
+  {
+    "name": "graphile-starter",
+    "set": "tuning",
+    "repo": "graphile/starter",
+    "sha": "5f377879c06cf26b36946d23a31d885abc82dfc6",
+    "root": "."
+  },
+  {
+    "name": "polly",
+    "set": "tuning",
+    "repo": "manfredsteger/polly",
+    "sha": "81ef2c5109db7e8d5b2a8d0163c05a488b626849",
+    "root": "."
+  },
+  {
+    "name": "qatrial",
+    "set": "tuning",
+    "repo": "A78Daydreamer/QAtrial",
+    "sha": "b10fab722caf9561bcf4fdb03cc9733156992635",
+    "root": "."
+  },
+  {
+    "name": "vidforge",
+    "set": "tuning",
+    "repo": "WANGLEVY9/VidForge",
+    "sha": "bcd9dfdf1d89dfe217dbc544ce5dfe04c959a95a",
+    "root": "."
+  },
+  {
+    "name": "potlock",
+    "set": "tuning",
+    "repo": "Olayiwolaaa/potlock-api",
+    "sha": "951fbfc817d7f467c2c0c280e8111bcb18de6e5e",
+    "root": "."
+  },
+  {
+    "name": "job-queue",
+    "set": "tuning",
+    "repo": "mehmetalisahingm/distributed-job-queue-system",
+    "sha": "ebef808e2e9d26776db0a636ea5c94f33f9a1a61",
+    "root": "."
+  },
+  {
+    "name": "web-archive",
+    "set": "tuning",
+    "repo": "Ray-D-Song/web-archive",
+    "sha": "b9abe3d66c505f489447590241c47290114c697c",
+    "root": "."
+  },
+  {
+    "name": "delivertrack-auth",
+    "set": "tuning",
+    "repo": "JesusJimenezG/DeliverTrack-auth-service",
+    "sha": "733519022f9a00f3564237e9de6ba1ac4275b719",
+    "root": "."
+  },
+  {
+    "name": "medplum",
+    "set": "fresh",
+    "repo": "medplum/medplum",
+    "sha": "dd3eb872d1d3ac5b59fde5b04c896d333caa9197",
+    "root": "."
+  },
+  {
+    "name": "nango",
+    "set": "fresh",
+    "repo": "NangoHQ/nango",
+    "sha": "6f632056842ea79192bc4294d3f64d21b72d06d5",
+    "root": "."
+  },
+  {
+    "name": "helicone",
+    "set": "fresh",
+    "repo": "Helicone/helicone",
+    "sha": "e50da43d7689a41fb3f51998591656d2b9fd3577",
+    "root": "."
+  },
+  {
+    "name": "latitude-llm",
+    "set": "fresh",
+    "repo": "latitude-dev/latitude-llm",
+    "sha": "aefab7c39e4f3ed55d9715daea9adb8d3ed37e6f",
+    "root": "."
+  },
+  {
+    "name": "evolution-api",
+    "set": "fresh",
+    "repo": "EvolutionAPI/evolution-api",
+    "sha": "43079e426c8e2627d1d0317f07d40e0ca2d1894d",
+    "root": "."
+  },
+  {
+    "name": "portkey-gateway",
+    "set": "fresh",
+    "repo": "Portkey-AI/gateway",
+    "sha": "669825cbe89ee51569918b8f78a9db486fd69dd4",
+    "root": "."
+  },
+  {
+    "name": "briefer",
+    "set": "fresh",
+    "repo": "briefercloud/briefer",
+    "sha": "2ee5e84b2b40a065cbe37f780e27c228dcbf9174",
+    "root": "."
+  },
+  {
+    "name": "inventory",
+    "set": "fresh",
+    "repo": "siroroman/inventory",
+    "sha": "1bdbe025f33bfc4cf4988fe6704b8109a67e3ca1",
+    "root": "."
+  },
+  {
+    "name": "twitter-backend",
+    "set": "fresh",
+    "repo": "kamwing/twitter-backend",
+    "sha": "fa5684572d2830aa917ffc0722ec2300d60136ed",
+    "root": "."
+  },
+  {
+    "name": "speedtestcn",
+    "set": "fresh",
+    "repo": "MiaM1ku/speedtestcn",
+    "sha": "30c4b7b9fbe5c49276b8307dcc51423b0d39f37d",
+    "root": "."
+  },
+  {
+    "name": "afilmory",
+    "set": "final",
+    "repo": "Afilmory/afilmory",
+    "sha": "5c9d75904114519272b279e9993a6b4831b8701e",
+    "root": "."
+  },
+  {
+    "name": "deft",
+    "set": "final",
+    "repo": "Maneek21/Deft",
+    "sha": "f399c54712a1ca203ab727a8d28ab61f277c8cf2",
+    "root": "."
+  },
+  {
+    "name": "amw",
+    "set": "final",
+    "repo": "ltoinel/amw",
+    "sha": "fbb78a5af913782fe1b7591356bd92b3a106e231",
+    "root": "."
+  },
+  {
+    "name": "latexia",
+    "set": "final",
+    "repo": "yunforis/LaTexia",
+    "sha": "682ed9060548309fafb315b5eb201882e015370d",
+    "root": "."
+  },
+  {
+    "name": "academia",
+    "set": "final",
+    "repo": "fazt/academia",
+    "sha": "e545bebf097969b0ca851f56f9dcc077a03573eb",
+    "root": "."
+  },
+  {
+    "name": "thd-scholars",
+    "set": "final",
+    "repo": "Kanjo-Elkamira-Ndi/thd-scholars-repository",
+    "sha": "b5002969f464db38509fee15b3464f20257768ba",
+    "root": "."
+  },
+  {
+    "name": "eventops",
+    "set": "final",
+    "repo": "ahmadjawad533/eventops",
+    "sha": "cd746c8e279edbf93d4e33b21315d6b4619b2975",
+    "root": "."
+  },
+  {
+    "name": "usdt-queue",
+    "set": "final",
+    "repo": "detunjiSamuel/queue",
+    "sha": "040947a8e66d726b48f290767b74c588ba1bd1e7",
+    "root": "."
+  },
+  {
+    "name": "ani",
+    "set": "final",
+    "repo": "ELITES-ORG/ani",
+    "sha": "fd62aa405ea01037a22a0d8f29f235376ec8edaf",
+    "root": "."
+  },
+  {
+    "name": "cut-portal",
+    "set": "final",
+    "repo": "KumaloWilson/cut_portal_web_analytics",
+    "sha": "3e962fe0fae124d60975dd91df92e9384f352df3",
+    "root": "."
+  },
+  {
+    "name": "pointfex",
+    "set": "tuning",
+    "repo": "pointfex/pointfex-erp-full-stack",
+    "sha": "ed2f3ba7739ad64d500f61af20585e79e43a76b3",
+    "root": "."
+  },
+  {
+    "name": "nest-fastify-prisma",
+    "set": "tuning",
+    "repo": "sahilbabu/nest-fastify-prisma-boilerplate",
+    "sha": "b85b129ea707dbce75fde1d067678e09181a5f36",
+    "root": "."
+  },
+  {
+    "name": "xrpl-reconciler",
+    "set": "tuning",
+    "repo": "EricTsuii/xrpl-payment-reconciler",
+    "sha": "e797025390b2efa20270aea4634e272290068758",
+    "root": "."
+  },
+  {
+    "name": "user-management",
+    "set": "tuning",
+    "repo": "maximp14/user-management-microservice",
+    "sha": "5b50c0d5f712d0905b476c3a43e46e878fd0bbfe",
+    "root": "."
+  },
+  {
+    "name": "nest-ddd",
+    "set": "nest",
+    "repo": "maiconsouza89/ai-nest-ddd-clean",
+    "sha": "7f5af809eb870b6d1fca514db22cdb5df6d14716",
+    "root": "."
+  },
+  {
+    "name": "pulse",
+    "set": "nest",
+    "repo": "ahamedzoha/pulse",
+    "sha": "7670a648ef6e29cdf15b651a61f269dfc2ee7c65",
+    "root": "."
+  },
+  {
+    "name": "nest-ecommerce",
+    "set": "nest",
+    "repo": "R4Y4N3/Ecommerce-Backend",
+    "sha": "2ca0258824a2c1bc83a2c8d3d153d72fdae07adc",
+    "root": "."
+  },
+  {
+    "name": "nest-jwt-typeorm",
+    "set": "nest",
+    "repo": "BilalurRehman-27/nestjs-jwt-auth-postgres-type-orm",
+    "sha": "622b9a68d94e3fcafa5723cf393482a008f66772",
+    "root": "."
+  },
+  {
+    "name": "payments-webhook",
+    "set": "nest",
+    "repo": "MatheusFernandesDev/idempotent-payments-webhook",
+    "sha": "267b4628228aec8bb9db6e4cff70b33b21ec7b78",
+    "root": "."
+  },
+  {
+    "name": "planwear",
+    "set": "nest",
+    "repo": "egocentryk/planwear-backend",
+    "sha": "29549853a1c590a429eade30d9de1d3e4df0ff83",
+    "root": "."
+  },
+  {
+    "name": "nove",
+    "set": "nest",
+    "repo": "lulabs-org/nove",
+    "sha": "81aa4c053f74626cfc1a0e227ec04ec26dd907f5",
+    "root": "."
+  },
+  {
+    "name": "thrivo",
+    "set": "nest",
+    "repo": "Ambixion-Corp/thrivo-backend",
+    "sha": "33b04a7f8e986ae194ce186dfe3e8251140dee95",
+    "root": "."
+  },
+  {
+    "name": "nest-student",
+    "set": "nest",
+    "repo": "mohamedamin12/nest-student-management-postgresql",
+    "sha": "879dbc86f0f0292e9074755975888a24b4d4247f",
+    "root": "."
+  },
+  {
+    "name": "ft-back",
+    "set": "nest",
+    "repo": "HX-GCAMEY/FT-BACK",
+    "sha": "75634ff2690d90cf4b9a4b8d7f2b43e079681dae",
+    "root": "."
+  }
+]

@@ -1,0 +1,368 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "packages/server/lib/server.ts",
+      "framework": "express",
+      "portEnvs": [
+        "SERVER_PORT",
+        "PORT",
+        "NANGO_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/server/lib/server.ts:74",
+        "packages/server/lib/server.ts:146",
+        "packages/shared/lib/utils/utils.ts:38",
+        "packages/server/entrypoint.sh:24",
+        ".github/workflows/deploy.yaml:25"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "web",
+      "entry": "packages/jobs/lib/app.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NANGO_JOBS_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/jobs/lib/server.ts:17",
+        "packages/jobs/lib/app.ts:47",
+        "packages/jobs/lib/app.ts:45",
+        ".github/workflows/deploy.yaml:26"
+      ],
+      "note": "Also processes queued work, but has an HTTP server."
+    },
+    {
+      "kind": "web",
+      "entry": "packages/persist/lib/app.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NANGO_PERSIST_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/persist/lib/server.ts:42",
+        "packages/persist/lib/app.ts:46",
+        ".github/workflows/deploy.yaml:28"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "web",
+      "entry": "packages/orchestrator/lib/app.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NANGO_ORCHESTRATOR_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/orchestrator/lib/server.ts:30",
+        "packages/orchestrator/lib/app.ts:115",
+        ".github/workflows/deploy.yaml:29"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "web",
+      "entry": "packages/runner/lib/app.ts",
+      "framework": "express",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "packages/runner/lib/server.ts:218",
+        "packages/runner/lib/app.ts:16",
+        "packages/jobs/lib/runner/kubernetes.ts:529",
+        ".github/workflows/deploy.yaml:27"
+      ],
+      "note": "Port comes from the command line. Instances are started by the jobs service."
+    },
+    {
+      "kind": "web",
+      "entry": "packages/self-hosting/lib/app.ts",
+      "framework": "express",
+      "portEnvs": [
+        "NANGO_SELF_HOSTING_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "packages/self-hosting/lib/cloud/server.ts:26",
+        "packages/self-hosting/lib/installation/server.ts:15",
+        "packages/self-hosting/lib/app.ts:58",
+        ".github/workflows/deploy.yaml:31"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "worker",
+      "entry": "packages/metering/lib/app.ts",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "packages/metering/lib/app.ts:61",
+        "packages/metering/lib/app.ts:101",
+        ".github/workflows/deploy.yaml:30"
+      ],
+      "note": "Pub/sub consumers and crons, no HTTP server."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "NANGO_DATABASE_URL",
+        "NANGO_DB_HOST",
+        "NANGO_DB_PORT",
+        "NANGO_DB_USER",
+        "NANGO_DB_PASSWORD",
+        "NANGO_DB_NAME",
+        "RECORDS_DATABASE_URL",
+        "ORCHESTRATOR_DATABASE_URL",
+        "RUNNERS_DATABASE_URL",
+        "NANGO_HOSTED_TELEMETRY_POSTGRES_DATABASE_URL"
+      ],
+      "client": "knex",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "packages/database/lib/index.ts:20",
+        "packages/database/lib/getConfig.ts:11",
+        "packages/database/lib/getConfig.ts:12",
+        "packages/records/lib/catalog/default.ts:6",
+        "packages/orchestrator/lib/app.ts:31",
+        "packages/fleet/lib/fleet.ts:25",
+        "packages/hosted-telemetry/lib/postgres/db.ts:33"
+      ],
+      "note": "Main database. The records, orchestrator, runners and hosted telemetry URLs are overrides that fall back to it."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "NANGO_DB_READ_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/database/lib/index.ts:22",
+        "packages/database/lib/index.ts:26"
+      ],
+      "note": "Read replica of the main database."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "RECORDS_DATABASE_READ_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/records/lib/catalog/default.ts:23",
+        "packages/records/lib/stores/postgres/postgres.ts:67"
+      ],
+      "note": "Read replica of the records database."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "RECORDS_2_DATABASE_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/records/lib/catalog/records2.ts:10",
+        "packages/records/lib/stores/postgres/postgres.ts:66"
+      ],
+      "note": "Second records store, no fallback."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "RECORDS_2_DATABASE_READ_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/records/lib/catalog/records2.ts:22",
+        "packages/records/lib/stores/postgres/postgres.ts:67"
+      ],
+      "note": "Read replica of the second records store."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "NANGO_AUDIT_POSTGRES_DATABASE_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/server/lib/auditDb.ts:18",
+        "packages/server/lib/auditDb.ts:22"
+      ],
+      "note": "Audit trail database, no fallback."
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "NANGO_SELF_HOSTING_DATABASE_URL"
+      ],
+      "client": "knex",
+      "optional": true,
+      "phase": 2,
+      "evidence": [
+        "packages/self-hosting/lib/cloud/db/client.ts:15",
+        "packages/self-hosting/lib/cloud/db/client.ts:18"
+      ],
+      "note": "Used only by the self-hosting service, and required there in cloud mode."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "NANGO_REDIS_URL",
+        "NANGO_REDIS_HOST",
+        "NANGO_REDIS_PORT",
+        "NANGO_REDIS_AUTH",
+        "NANGO_REDIS_USERNAME",
+        "NANGO_REDIS_AUTH_TOKEN_FILE"
+      ],
+      "client": "redis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/kvstore/lib/index.ts:42",
+        "packages/kvstore/lib/redisClient.ts:19",
+        "packages/server/lib/clients/publisher.client.ts:28",
+        "packages/server/lib/utils/rateLimiterRedisClient.ts:6"
+      ],
+      "note": "In-memory stores are used when unset."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "NANGO_CUSTOMER_REDIS_URL",
+        "NANGO_CUSTOMER_REDIS_HOST",
+        "NANGO_CUSTOMER_REDIS_PORT",
+        "NANGO_CUSTOMER_REDIS_AUTH",
+        "NANGO_CUSTOMER_REDIS_USERNAME",
+        "NANGO_CUSTOMER_REDIS_AUTH_TOKEN_FILE"
+      ],
+      "client": "redis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "packages/kvstore/lib/index.ts:160",
+        "packages/kvstore/lib/redisClient.ts:39",
+        "packages/persist/lib/coordination/service.ts:22"
+      ],
+      "note": "Separate Redis for customer data; the system Redis is used when unset."
+    }
+  ],
+  "other": [
+    {
+      "type": "elasticsearch",
+      "evidence": [
+        "packages/logs/lib/storage/elasticsearchClient.ts:31"
+      ]
+    },
+    {
+      "type": "opensearch",
+      "evidence": [
+        "packages/logs/lib/storage/openSearchClient.ts:131"
+      ]
+    },
+    {
+      "type": "clickhouse",
+      "evidence": [
+        "packages/usage/lib/clickhouse/config.ts:16",
+        "packages/self-hosting/lib/cloud/clickhouse/clickhouse.ts:15"
+      ]
+    },
+    {
+      "type": "activemq",
+      "evidence": [
+        "packages/pubsub/lib/transport/activemq.ts:70"
+      ]
+    },
+    {
+      "type": "sns-sqs",
+      "evidence": [
+        "packages/pubsub/lib/transport/sns-sqs.ts:136",
+        "packages/pubsub/lib/transport/sns-sqs.ts:137"
+      ]
+    },
+    {
+      "type": "s3",
+      "evidence": [
+        "packages/jobs/lib/runtime/lambda.adapter.ts:25"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "Postgres session store as another database",
+      "why": "reuses the main knex instance",
+      "evidence": [
+        "packages/server/lib/clients/auth.client.ts:26"
+      ]
+    },
+    {
+      "what": "rate limiter Redis as another store",
+      "why": "built from the same system Redis URL",
+      "evidence": [
+        "packages/server/lib/utils/rateLimiterRedisClient.ts:6",
+        "packages/server/lib/middleware/ratelimit.middleware.ts:53"
+      ]
+    },
+    {
+      "what": "test containers",
+      "why": "only started for tests",
+      "evidence": [
+        "tests/setup.ts:4"
+      ]
+    },
+    {
+      "what": "Express apps in test helpers",
+      "why": "only used in tests",
+      "evidence": [
+        "packages/server/lib/utils/tests.ts:173"
+      ]
+    },
+    {
+      "what": "Connect UI and webapp as Node services",
+      "why": "static bundles; the self-hosted image serves Connect UI with the serve package",
+      "evidence": [
+        "packages/server/entrypoint.sh:16",
+        ".github/workflows/deploy.yaml:97"
+      ]
+    },
+    {
+      "what": "lambda-runner as a service",
+      "why": "AWS Lambda handler, not a long-running process",
+      "evidence": [
+        "packages/lambda-runner/Dockerfile.lambda:99"
+      ]
+    },
+    {
+      "what": "sandbox agentcore runtime as a service",
+      "why": "plain node:http adapter run inside on-demand sandboxes, not Express or Hono",
+      "evidence": [
+        "packages/sandbox/agentcore-runtime/server.mjs:22"
+      ]
+    }
+  ],
+  "doubts": [
+    "knex is a query builder on top of pg, comparable to Drizzle. Every Postgres resource is phase 2 because connections are only opened by knex and the app never constructs a pg client.",
+    "The records, orchestrator, runners and hosted telemetry URLs can each point at a separate database. Each is an address that falls back to the main database, so they are merged into it.",
+    "The customer Redis also falls back, but opens an additional client next to the system one when configured, so it is a separate optional resource. Read replicas are treated the same way.",
+    "The self-hosting database is optional because the rest of the product and that service's installation mode run without it, although cloud mode throws without it.",
+    "The self-hosted image starts only the server. The other services are listed because the deploy workflow deploys them.",
+    "The runner is started by the jobs service rather than by a fixed deployment. It is listed because it is a long-running Express server with its own rollout.",
+    "NANGO_REDIS_AUTH_TOKEN_FILE names a file holding the password rather than the password. It is included because it supplies the credential."
+  ]
+}

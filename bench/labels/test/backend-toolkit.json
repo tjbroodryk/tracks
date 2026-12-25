@@ -1,0 +1,27 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["package.json:10", "ecosystem.config.js:5", "build.ts:4", "src/app/createApp.ts:26", "src/main.ts:27", "src/config/env.ts:16"],
+      "note": "Express app wrapped in http.createServer; port comes from the zod-validated config. BullMQ workers run inside this process." }
+  ],
+  "resources": [
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis, bullmq", "optional": false, "phase": 0,
+      "evidence": ["src/config/env.ts:18", "src/config/env.ts:138", "src/lib/cache.ts:58", "src/lib/queue.ts:40", "src/lib/queue.ts:45"],
+      "note": "One ioredis client shared by the cache, the BullMQ queues and workers, and the optional redis session store." }
+  ],
+  "other": [
+    { "type": "mongodb", "evidence": ["src/lib/database.ts:18", "src/config/env.ts:19"] },
+    { "type": "s3", "evidence": ["src/lib/storage.ts:59", "src/config/env.ts:89"] }
+  ],
+  "notNeeded": [
+    { "what": "postgres", "why": "the only database is MongoDB, through MONGO_DATABASE_URL", "evidence": ["src/lib/database.ts:18"] },
+    { "what": "redis (node-redis package)", "why": "dependency is declared but never imported; the code uses ioredis", "evidence": ["package.json:84", "src/lib/cache.ts:2"] },
+    { "what": "worker", "why": "BullMQ workers are created when the queue modules are imported by the web process", "evidence": ["src/lib/queue.ts:44", "src/plugins/auth/index.ts:9"] },
+    { "what": "packages/create-tbk-app", "why": "published scaffolding CLI; its templates contain a server and a redis client that are generated code, not part of this app", "evidence": ["packages/create-tbk-app/package.json:6", "packages/create-tbk-app/templates/base/src/main.ts.hbs:27", "packages/create-tbk-app/templates/base/src/lib/cache.ts.hbs:62"] },
+    { "what": "packages/tbk", "why": "developer CLI, not a service", "evidence": ["package.json:16"] }
+  ],
+  "doubts": [
+    "Redis optional or not: CACHE_PROVIDER=memory skips the redis client, but the queue module then throws at import and the auth plugin always imports a queue. REDIS_URL is also required by the config schema. So it is not optional.",
+    "S3 is the default storage provider, but STORAGE_PROVIDER can select R2 or local disk instead. It is listed in other because the default creates an S3 client."
+  ]
+}

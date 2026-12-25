@@ -1,0 +1,59 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "services/backend/src/api/server.ts",
+      "framework": "express",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "services/backend/src/api/server.ts:28"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "worker",
+      "entry": "services/backend/src/worker/main.ts",
+      "framework": "bullmq",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "services/backend/src/worker/main.ts:16"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "services/backend/src/queue/connection.ts:5"
+      ],
+      "note": ""
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "prisma",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "services/backend/src/db/client.ts:9"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}

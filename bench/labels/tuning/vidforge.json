@@ -1,0 +1,64 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "apps/backend/src/main.ts",
+      "framework": "nestjs",
+      "portEnvs": [
+        "PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "apps/backend/src/main.ts:66"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "worker",
+      "entry": "apps/backend/src/worker-main.ts",
+      "framework": "nestjs",
+      "portEnvs": [],
+      "phase": 2,
+      "evidence": [
+        "apps/backend/src/worker-main.ts:1"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "redis",
+      "optional": true,
+      "phase": 0,
+      "evidence": [
+        "apps/backend/src/modules/ai/services/ark-response-cache.service.ts:55"
+      ],
+      "note": ""
+    },
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_NAME"
+      ],
+      "client": "typeorm",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "apps/backend/src/database/data-source.ts:12"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}

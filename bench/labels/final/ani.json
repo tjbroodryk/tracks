@@ -1,0 +1,23 @@
+{
+  "services": [
+    { "kind": "web", "entry": "backend/src/index.ts", "framework": "express", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["backend/src/index.ts:8", "backend/src/app.ts:14", "backend/src/config/env.ts:24", "backend/package.json:14"],
+      "note": "Port comes from the zod-validated env object. The app is built by createApp in backend/src/app.ts." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "postgres", "optional": false, "phase": 0,
+      "evidence": ["backend/src/db/index.ts:11", "backend/src/db/index.ts:18", "backend/src/config/env.ts:29", "backend/src/config/env.ts:64"],
+      "note": "Drizzle on postgres.js. DATABASE_URL is required at boot. Sessions are stored in the same database." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "redis", "why": "only mentioned in a comment explaining why sessions are in Postgres; the rate limiter sets no external store", "evidence": ["backend/src/db/schema/sessions.ts:6", "backend/src/middleware/rate-limit.ts:7"] },
+    { "what": "supabase storage", "why": "the variables are validated and checked for a warning, but no code creates a storage client", "evidence": ["backend/src/config/env.ts:57", "backend/src/index.ts:12"] },
+    { "what": "second postgres from drizzle.config.ts", "why": "migration tooling that uses the same DATABASE_URL", "evidence": ["backend/drizzle.config.ts:13"] },
+    { "what": "seed script", "why": "one-off script, not a service", "evidence": ["backend/package.json:22"] },
+    { "what": "web service for frontend", "why": "a static Vite app hosted on Vercel, with no server of its own", "evidence": ["frontend/vercel.json:10"] }
+  ],
+  "doubts": [
+    "Supabase storage: the variables suggest an object store, but nothing connects to one at this commit. Settled on notNeeded rather than other."
+  ]
+}

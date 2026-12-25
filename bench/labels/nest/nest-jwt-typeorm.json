@@ -1,0 +1,24 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["src/main.ts:11", "src/main.ts:70", "src/config/app.config.ts:4"],
+      "note": "Listens on config key app.port, which app.config.ts fills from PORT (default 3001)." }
+  ],
+  "resources": [
+    { "type": "postgres",
+      "envs": ["DATABASE_URL", "DATABASE_HOST", "DATABASE_PORT", "DATABASE_USERNAME", "DATABASE_PASSWORD", "DATABASE_NAME"],
+      "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/app.module.ts:21", "src/config/db/db.ts:5", "src/config/db/common.config.ts:20", "src/config/db/common.config.ts:6", "src/config/db/common.config.ts:7", "src/config/db/common.config.ts:8", "src/config/db/common.config.ts:9", "src/config/db/common.config.ts:10", "src/config/db/common.config.ts:15", "src/config/db/common.config.ts:23"],
+      "note": "One database. DATABASE_URL is used when NODE_ENV is production, the separate host/port/user/password/name variables otherwise." }
+  ],
+  "other": [],
+  "notNeeded": [
+    { "what": "second postgres from the migration DataSource", "why": "orm.config.ts is only used by the typeorm CLI scripts and reuses the same settings", "evidence": ["src/config/db/orm.config.ts:8", "package.json:27"] },
+    { "what": "DB_HOST, DB_NAME, DB_USERNAME, DB_PASSWORD, DB_PORT", "why": "only in .env.sample; the code reads DATABASE_* instead", "evidence": [".env.sample:3", ".env.sample:4", ".env.sample:5", ".env.sample:6", ".env.sample:7"] },
+    { "what": "APP_PORT as the listening port", "why": "only builds the Swagger server URL and the Dockerfile EXPOSE; the server listens on PORT", "evidence": ["src/main.ts:45", "Dockerfile:14"] }
+  ],
+  "doubts": [
+    "In production only DATABASE_URL is used. All six variables are listed because the guide asks for every variable the code uses to build the address; NODE_ENV is left out because it only picks the branch.",
+    "vercel.json also deploys src/main.ts as a serverless function. It is the same entry, so it is one web service."
+  ]
+}

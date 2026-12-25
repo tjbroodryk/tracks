@@ -1,0 +1,226 @@
+{
+  "nest-ddd": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing DATABASE_URL"
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/bootstrap.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "pulse": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/board/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    },
+    {
+      "id": "web apps/intel/next.config.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    }
+  ],
+  "nest-ecommerce": [
+    {
+      "id": "postgres DB_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "nest-jwt-typeorm": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "payments-webhook": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "planwear": [
+    {
+      "id": "postgres TYPEORM_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "nove": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "thrivo": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "nest-student": [
+    {
+      "id": "postgres PG_PORT",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "ft-back": [
+    {
+      "id": "postgres DB_NAME",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ]
+}

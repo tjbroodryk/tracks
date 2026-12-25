@@ -1,0 +1,18 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["src/main.ts:7", "src/main.ts:11", "src/main.ts:12"], "note": "" }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": true, "phase": 0,
+      "evidence": ["src/infrastructure/store.module.ts:21", "src/infrastructure/store.module.ts:23", "src/infrastructure/store.module.ts:14", "src/infrastructure/postgres/pg.store.ts:31"],
+      "note": "Only connects when STORE=postgres. The default is an in-memory store." }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "Postgres is marked optional because the app starts and handles requests with the default memory store. The authors' docker-compose.yml sets STORE=postgres, and memory loses payment events on restart, so a real deployment would want it.",
+    "The database is phase 0 because it uses pg directly; only the NestJS service is phase 2.",
+    "STORE chooses the backend but is not part of the address, so it is not in envs."
+  ]
+}

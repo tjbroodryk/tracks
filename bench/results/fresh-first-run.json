@@ -1,0 +1,430 @@
+{
+  "medplum": [
+    {
+      "id": "postgres MEDPLUM_DATABASE_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/server/src/database.ts:122, packages/server/src/database.ts:60, packages/server/src/config/loader.ts:297"
+    },
+    {
+      "id": "postgres MEDPLUM_READONLY_DATABASE_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/server/src/database.ts:62, packages/server/src/config/loader.ts:306"
+    },
+    {
+      "id": "postgres MEDPLUM_SHARDS",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "pg at packages/server/src/database.ts:71, packages/server/src/config/utils.ts:262"
+    },
+    {
+      "id": "redis MEDPLUM_REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing MEDPLUM_REDIS_HOST, MEDPLUM_REDIS_PORT, MEDPLUM_REDIS_PASSWORD, MEDPLUM_REDIS_DB"
+    },
+    {
+      "id": "redis MEDPLUM_CACHE_REDIS_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at packages/server/src/redis.ts:51, packages/server/src/config/loader.ts:315"
+    },
+    {
+      "id": "redis MEDPLUM_RATE_LIMIT_REDIS_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at packages/server/src/redis.ts:57, packages/server/src/config/loader.ts:319"
+    },
+    {
+      "id": "redis MEDPLUM_PUBSUB_REDIS_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at packages/server/src/redis.ts:63, packages/server/src/config/loader.ts:323"
+    },
+    {
+      "id": "redis MEDPLUM_BACKGROUND_JOBS_REDIS_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "ioredis at packages/server/src/redis.ts:69, packages/server/src/config/loader.ts:327, packages/server/src/workers/utils.ts:468"
+    },
+    {
+      "id": "postgres PGDATABASE",
+      "group": "resource",
+      "outcome": "invented",
+      "detail": "PGDATABASE, PGHOST, PGPASSWORD, PGPORT, PGUSER at packages/server/src/database.ts:122"
+    },
+    {
+      "id": "web packages/server/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing MEDPLUM_PORT"
+    }
+  ],
+  "nango": [
+    {
+      "id": "postgres NANGO_DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres NANGO_DB_READ_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres RECORDS_DATABASE_READ_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres RECORDS_2_DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres RECORDS_2_DATABASE_READ_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres NANGO_AUDIT_POSTGRES_DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "postgres NANGO_SELF_HOSTING_DATABASE_URL",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "knex, phase 2"
+    },
+    {
+      "id": "redis NANGO_REDIS_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing NANGO_REDIS_USERNAME, NANGO_REDIS_AUTH_TOKEN_FILE"
+    },
+    {
+      "id": "redis NANGO_CUSTOMER_REDIS_URL",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "redis at packages/kvstore/lib/index.ts:160, packages/kvstore/lib/redisClient.ts:39, packages/persist/lib/coordination/service.ts:22"
+    },
+    {
+      "id": "web packages/server/lib/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web packages/jobs/lib/app.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web packages/persist/lib/app.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web packages/orchestrator/lib/app.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at packages/orchestrator/lib/server.ts:30, packages/orchestrator/lib/app.ts:115, .github/workflows/deploy.yaml:29"
+    },
+    {
+      "id": "web packages/runner/lib/app.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web packages/self-hosting/lib/app.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "worker packages/metering/lib/app.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "undefined at packages/metering/lib/app.ts:61, packages/metering/lib/app.ts:101, .github/workflows/deploy.yaml:30"
+    }
+  ],
+  "helicone": [
+    {
+      "id": "postgres SUPABASE_DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: extra DATABASE_URL_BLUE, DATABASE_URL_GREEN, SUPABASE_DATABASE_URL_BLUE, SUPABASE_DATABASE_URL_GREEN"
+    },
+    {
+      "id": "redis REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web valhalla/jawn/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web web/pages/_app.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    },
+    {
+      "id": "web bifrost/app/layout.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "nextjs, phase 2"
+    },
+    {
+      "id": "web worker/src/index.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "cloudflare-workers, phase 2"
+    },
+    {
+      "id": "web worker/RequestBodyBufferContainer/src/server.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "fastify, phase 2"
+    }
+  ],
+  "latitude-llm": [
+    {
+      "id": "postgres LAT_DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing LAT_ADMIN_DATABASE_URL"
+    },
+    {
+      "id": "redis LAT_REDIS_HOST",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing LAT_REDIS_HOST, LAT_REDIS_PORT"
+    },
+    {
+      "id": "redis LAT_BULLMQ_HOST",
+      "group": "resource",
+      "outcome": "missed",
+      "detail": "bullmq at packages/platform/queue-bullmq/src/config.ts:14, packages/platform/queue-bullmq/src/config.ts:15, packages/platform/queue-bullmq/src/config.ts:16, packages/platform/queue-bullmq/src/connection.ts:34, packages/platform/queue-bullmq/src/adapter.ts:240, docker-stack.yml:217"
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing LAT_API_PORT"
+    },
+    {
+      "id": "web apps/ingest/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing LAT_INGEST_PORT"
+    },
+    {
+      "id": "web apps/workers/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": true,
+      "detail": "variables: missing LAT_WORKERS_HEALTH_PORT"
+    },
+    {
+      "id": "worker apps/workflows/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": false,
+      "placeRight": false,
+      "detail": "variables: missing LAT_WORKFLOWS_HEALTH_PORT"
+    },
+    {
+      "id": "web apps/web/src/start.ts",
+      "group": "service",
+      "outcome": "later",
+      "detail": "tanstack-start, phase 2"
+    }
+  ],
+  "evolution-api": [
+    {
+      "id": "postgres DATABASE_CONNECTION_URI",
+      "group": "resource",
+      "outcome": "later",
+      "detail": "prisma, phase 2"
+    },
+    {
+      "id": "postgres CHATWOOT_IMPORT_DATABASE_CONNECTION_URI",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis CACHE_REDIS_URI",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/main.ts",
+      "group": "service",
+      "outcome": "missed",
+      "detail": "express at src/main.ts:39, src/main.ts:188, src/config/env.config.ts:512, package.json:9"
+    }
+  ],
+  "portkey-gateway": [
+    {
+      "id": "redis REDIS_CONNECTION_STRING",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/start-server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "briefer": [
+    {
+      "id": "postgres POSTGRES_USERNAME",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/web/src/pages/_app.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ],
+  "inventory": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web apps/api/src/server.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "twitter-backend": [
+    {
+      "id": "postgres DB_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "redis (no variable)",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    }
+  ],
+  "speedtestcn": [
+    {
+      "id": "postgres DATABASE_URL",
+      "group": "resource",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web server/src/index.ts",
+      "group": "service",
+      "outcome": "found",
+      "envsRight": true,
+      "placeRight": true,
+      "detail": ""
+    },
+    {
+      "id": "web web/src/app/layout.tsx",
+      "group": "service",
+      "outcome": "later",
+      "detail": "next, phase 2"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "apps/api/src/index.ts",
+      "framework": "hono",
+      "portEnvs": [
+        "API_PORT"
+      ],
+      "phase": 0,
+      "evidence": [
+        "apps/api/src/index.ts:30",
+        "packages/config/src/env.ts:28",
+        "apps/api/package.json:9"
+      ],
+      "note": ""
+    },
+    {
+      "kind": "web",
+      "entry": "apps/web/server.js",
+      "framework": "tanstack-start",
+      "portEnvs": [
+        "WEB_PORT"
+      ],
+      "phase": 2,
+      "evidence": [
+        "apps/web/server.js:176",
+        "apps/web/server.js:188",
+        "apps/web/server.js:13",
+        "apps/web/package.json:11"
+      ],
+      "note": "Plain node:http server that serves the TanStack Start build. No Express or Hono."
+    },
+    {
+      "kind": "worker",
+      "entry": "apps/worker/src/index.ts",
+      "framework": "bullmq",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "apps/worker/src/index.ts:48",
+        "apps/worker/src/processors/outbox.worker.ts:31",
+        "apps/worker/package.json:10"
+      ],
+      "note": "BullMQ consumer with no HTTP server."
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "postgres",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "packages/db/src/drizzle-client.ts:8",
+        "apps/api/src/index.ts:11",
+        "apps/worker/src/index.ts:37",
+        "packages/config/src/env.ts:16",
+        "apps/worker/src/config.ts:7"
+      ],
+      "note": "Drizzle on postgres.js. The api and the worker share this database, each through its own zod config."
+    },
+    {
+      "type": "redis",
+      "envs": [
+        "REDIS_URL"
+      ],
+      "client": "ioredis",
+      "optional": false,
+      "phase": 0,
+      "evidence": [
+        "apps/worker/src/queues/connection.ts:11",
+        "apps/worker/src/config.ts:13",
+        "apps/worker/src/queues/registry.ts:15"
+      ],
+      "note": "Only the worker connects, through one ioredis client passed to BullMQ. The api requires REDIS_URL in its config (packages/config/src/env.ts:22) but never connects."
+    }
+  ],
+  "other": [
+    {
+      "type": "s3",
+      "evidence": [
+        "packages/storage/src/s3-driver.ts:43"
+      ]
+    }
+  ],
+  "notNeeded": [
+    {
+      "what": "redis connection in the api",
+      "why": "REDIS_URL is validated but never used there; the api rate limiter is an in-memory Map",
+      "evidence": [
+        "packages/config/src/env.ts:22",
+        "apps/api/src/middleware/rate-limit.ts:9"
+      ]
+    },
+    {
+      "what": "second postgres client in packages/db/src/client.ts",
+      "why": "createDatabase is exported but nothing in the apps calls it",
+      "evidence": [
+        "packages/db/src/client.ts:9"
+      ]
+    }
+  ],
+  "doubts": [
+    "The repo has no Dockerfile or deploy config, so the services come from each app's start script and the README.",
+    "The TanStack Start server is listed at phase 2 because it uses neither Express nor Hono. Its entry is server.js, as there is no TypeScript source for it.",
+    "Redis is not optional: the api could serve requests without it, but its config rejects a missing REDIS_URL and the worker needs it."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "services": [
+    { "kind": "web", "entry": "apps/api/src/server.ts", "framework": "hono", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["apps/api/src/server.ts:60", "apps/api/src/app.ts:52", "apps/api/src/config.ts:6", "apps/api/build.mjs:10", "Dockerfile:46"],
+      "note": "Uses OpenAPIHono from @hono/zod-openapi, served by @hono/node-server. Bundled to dist/server.mjs. In production it also serves the built SPA." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["apps/api/src/config.ts:7", "apps/api/src/config.ts:62", "apps/api/src/server.ts:13", "apps/api/src/db/client.ts:13"],
+      "note": "Drizzle on pg. The variable is validated by zod and renamed to config.databaseUrl. Better Auth uses the same connection." }
+  ],
+  "other": [
+    { "type": "gcs", "evidence": ["apps/api/src/storage/cloud-storage.ts:86", "apps/api/src/server.ts:31", "apps/api/src/config.ts:14"] }
+  ],
+  "notNeeded": [
+    { "what": "second postgres from MIGRATION_DATABASE_URL", "why": "only migrations and drizzle-kit use it, as the owner role of the same database", "evidence": ["apps/api/src/db/migrate.cli.ts:4", "apps/api/src/db/migrate.ts:10", "apps/api/drizzle.config.ts:9"] },
+    { "what": "postgres test container", "why": "only used in tests", "evidence": ["apps/api/test/global-setup.ts:27"] },
+    { "what": "web service for apps/web", "why": "a static Vite SPA that the API serves; it has no server of its own in production", "evidence": ["apps/web/package.json:7", "Dockerfile:42", "apps/api/src/app.ts:96"] },
+    { "what": "hono server in apps/web", "why": "only the typed hono client is imported there", "evidence": ["apps/web/src/lib/api.ts:2"] },
+    { "what": "migration job", "why": "runs once per deploy and exits", "evidence": ["deploy/release.sh:18", "deploy/release.sh:22"] }
+  ],
+  "doubts": [
+    "MIGRATION_DATABASE_URL is a different variable, but it reaches the same database and only migrations use it. Settled on leaving it out of envs."
+  ]
+}

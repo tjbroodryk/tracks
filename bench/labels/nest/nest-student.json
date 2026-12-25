@@ -1,0 +1,17 @@
+{
+  "services": [
+    { "kind": "web", "entry": "src/main.ts", "framework": "nestjs", "portEnvs": [], "phase": 2,
+      "evidence": ["src/main.ts:6", "src/main.ts:11"], "note": "The port is hard-coded to 5000; no environment variable is read for it." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["PG_PORT", "PG_USERNAME", "PG_PASSWORD", "PG_DATABASE"], "client": "typeorm", "optional": false, "phase": 2,
+      "evidence": ["src/app.module.ts:15", "src/app.module.ts:19", "src/app.module.ts:20", "src/app.module.ts:21", "src/app.module.ts:22", "src/app.module.ts:23"],
+      "note": "No host is configured, so the pg driver falls back to its own default: PGHOST if set, otherwise localhost. The app's code never names a host variable." }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": [
+    "pg is a dependency, but no source file imports it; TypeORM loads it as its driver. Labelled phase 2 with client typeorm, not as a second pg client.",
+    "The connection has no host option. envs lists only the four variables the app's code reads. PGHOST is left out because only the pg library reads it, but a deployment with a remote database would have to set it."
+  ]
+}

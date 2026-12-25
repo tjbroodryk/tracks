@@ -1,0 +1,42 @@
+{
+  "services": [
+    { "kind": "web", "entry": "be/apps/core/src/index.ts", "framework": "hono", "portEnvs": ["PORT"], "phase": 0,
+      "evidence": ["be/apps/core/src/index.ts:25", "be/apps/core/src/index.ts:22", "be/packages/env/src/index.ts:13", "be/apps/core/src/app.factory.ts:36", "be/apps/core/vite.config.ts:92", "Dockerfile.core:84"],
+      "note": "Hono wrapped by the @tsuki-hono framework, served with @hono/node-server. Queue consumers (account deletion, gallery push) run inside this process." },
+    { "kind": "web", "entry": "be/apps/oauth-gateway/src/index.ts", "framework": "hono", "portEnvs": ["AUTH_GATEWAY_PORT", "PORT"], "phase": 0,
+      "evidence": ["be/apps/oauth-gateway/src/index.ts:8", "be/apps/oauth-gateway/src/config.ts:55", "be/apps/oauth-gateway/src/app.ts:21", "be/apps/oauth-gateway/vite.config.ts:21", "Dockerfile.oauth:29"],
+      "note": "Stateless; connects to no database or redis. AUTH_GATEWAY_PORT wins over PORT." },
+    { "kind": "web", "entry": "apps/ssr/next.config.mjs", "framework": "nextjs", "portEnvs": ["PORT"], "phase": 2,
+      "evidence": ["Dockerfile:62", "Dockerfile:59", "apps/ssr/next.config.mjs:3"],
+      "note": "Next.js standalone server (generated server.js), so there is no source entry file; the Next config stands in for it." }
+  ],
+  "resources": [
+    { "type": "postgres", "envs": ["DATABASE_URL"], "client": "pg", "optional": false, "phase": 0,
+      "evidence": ["be/apps/core/src/database/database.provider.ts:83", "be/apps/core/src/database/database.config.ts:17", "be/packages/env/src/index.ts:17", "be/apps/core/src/app.factory.ts:57"],
+      "note": "Drizzle on pg, used by be/apps/core. Pinged at startup. PG_POOL_MAX, PG_IDLE_TIMEOUT and PG_CONN_TIMEOUT are tuning only." },
+    { "type": "redis", "envs": ["REDIS_URL"], "client": "ioredis", "optional": false, "phase": 0,
+      "evidence": ["be/packages/redis/src/index.ts:8", "be/apps/core/src/redis/redis.provider.ts:19", "be/apps/core/src/redis/redis.config.ts:11", "be/packages/env/src/index.ts:18", "be/apps/core/src/app.factory.ts:61"],
+      "note": "Used by be/apps/core for cache, events and task queues. The queues use duplicate() of the same client, so it is one store." },
+    { "type": "postgres", "envs": ["PG_CONNECTION_STRING"], "client": "postgres", "optional": true, "phase": 0,
+      "evidence": ["apps/ssr/src/lib/db.ts:31", "apps/ssr/src/env.ts:6", "apps/ssr/src/env.ts:9", "apps/ssr/src/lib/api-guard.ts:6"],
+      "note": "Drizzle on postgres.js, used only by apps/ssr for views and reactions. Without it those API routes return an error and the rest works." }
+  ],
+  "other": [
+    { "type": "s3", "evidence": ["packages/builder/src/s3/client.ts:16", "packages/builder/src/storage/providers/s3-client.ts:10"] }
+  ],
+  "notNeeded": [
+    { "what": "pg in apps/ssr", "why": "dependency is declared but apps/ssr connects with postgres.js; pg is never imported there", "evidence": ["apps/ssr/package.json:31"] },
+    { "what": "postgres via AFILMORY_MIGRATION_TEST_DATABASE_URL", "why": "only a migration verification script connects with it", "evidence": ["be/apps/core/scripts/global-identity-migration-verification.ts:29"] },
+    { "what": "web server in be/apps/core/scripts/tenant-security-verification.ts", "why": "temporary server inside a verification script", "evidence": ["be/apps/core/scripts/tenant-security-verification.ts:51"] },
+    { "what": "web server in apps/mobile/scripts/generate-native-fixtures.mjs", "why": "one-off local fixture capture tool", "evidence": ["apps/mobile/scripts/generate-native-fixtures.mjs:57"] },
+    { "what": "WS_PORT", "why": "declared in the env schema but no server listens on it", "evidence": ["be/packages/env/src/index.ts:14"] },
+    { "what": "separate pool in the migration CLI", "why": "one-off migration using the same DATABASE_URL, not another store", "evidence": ["be/apps/core/src/cli/migrate.ts:32"] }
+  ],
+  "doubts": [
+    "PG_CONNECTION_STRING and DATABASE_URL could point at one server, but they are different variables, used by different apps with different schemas, so they are listed as two resources.",
+    "docker-compose.yml deploys only core, but Dockerfile and Dockerfile.oauth ship the SSR app and the OAuth gateway, so all three are listed as services.",
+    "Next.js has no hand-written entry file; next.config.mjs was used as the entry.",
+    "S3 credentials for core are storage settings rather than fixed env vars, and other storage providers are supported, so S3 is listed only under other.",
+    "apps/web, be/apps/dashboard, apps/site and apps/docs build to static files, so they are not services."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "services": [
+    {
+      "kind": "web",
+      "entry": "server/index.ts",
+      "framework": "hono",
+      "portEnvs": [],
+      "phase": 0,
+      "evidence": [
+        "server/index.ts:4"
+      ],
+      "note": ""
+    }
+  ],
+  "resources": [
+    {
+      "type": "postgres",
+      "envs": [
+        "DATABASE_URL"
+      ],
+      "client": "prisma",
+      "optional": false,
+      "phase": 2,
+      "evidence": [
+        "server/lib/prisma.ts:3"
+      ],
+      "note": ""
+    }
+  ],
+  "other": [],
+  "notNeeded": [],
+  "doubts": []
+}
