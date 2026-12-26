@@ -27,5 +27,5 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
   },
-  "exclude": ["node_modules", ".corpus", "test/fixtures"]
+  "exclude": ["demo/app", "node_modules", ".corpus", "test/fixtures"]
 }

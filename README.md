@@ -1,5 +1,7 @@
 # tracks
 
+![Setting up a small shop app with tracks](demo/out/guide.gif)
+
 A CLI that reads a TypeScript app, works out what infrastructure it needs, and creates it.
 It works locally for Express, Hono and NestJS apps that use Postgres, Redis or BullMQ, directly or through Prisma,
 TypeORM or Drizzle. It also finds S3 and Google Cloud Storage buckets, but does not run one locally: `dev` takes their

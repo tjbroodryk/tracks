@@ -1,0 +1,6 @@
+*
+!package.json
+!bun.lock
+!src
+!demo/app
+!demo/guide.tape
